@@ -3,7 +3,7 @@ import {setPromptWorkspaceStage,savePromptStoryManuscript,type PromptWorkspaceSt
 import {prepareWritingStyle,saveWritingStyle,type StyleInputs} from '../utils/novel/promptBook/style';
 import {fixPromptIssue,writePromptStory} from '../utils/novel/promptBook/actions';
 import {checkPromptConsistency} from '../utils/novel/promptBook/review';
-import { initializePromptBook, generatePromptBook, editBlueprint, editChapterPrompt, type PromptBook, type BookBlueprint } from '../utils/novel/promptBook';
+import { initializePromptBook, generatePromptBook, editBlueprint, editChapterPrompt, reconfigurePromptBook, type PromptBook, type BookBlueprint } from '../utils/novel/promptBook';
 import { livePreview } from '../utils/livePreview';
 import { AUDIT_STAGES } from '../utils/novel/craft/craftOrchestrator';
 import {addTokenUsage,emptyTokenTotals,savedTokenTotals,type TokenTotals} from '../utils/tokenUsage';
@@ -645,6 +645,20 @@ export default function useBookGenerator() {
     refreshFromStore();
     await getStore().flush();
   }
+  /** Apply a new project setup from the 0. Setup stage: bumps the revision, marks the
+   * outline and prompts outdated, and keeps the main form and resume checks in sync. */
+  async function updateProjectSetup(input: ProjectInput, settings: StorySettings) {
+    if (busy.current) throw new Error('Wait for planning to finish.');
+    const next: ProjectInput = { ...input, generation_mode: 'prompts' };
+    reconfigurePromptBook(getStore(), next, settings);
+    inputRef.current = next;
+    setBookTitleInput(next.title || '');
+    setStoryPremise(next.premise);
+    setNumChapters(next.chapter_count);
+    setStorySettings(structuredClone(settings));
+    refreshFromStore();
+    await getStore().flush();
+  }
   async function updateChapterPrompt(chapter: number, system: string, prompt: string) {
     if (busy.current) throw new Error('Wait for planning to finish.');
     editChapterPrompt(getStore(), chapter, system, prompt);
@@ -659,7 +673,7 @@ export default function useBookGenerator() {
   const workspaceChapters = generatedChapters.map(chapter => ({ ...chapter, revisionStatus }));
 
   return {
-    promptBook, updatePromptBlueprint, updateChapterPrompt,
+    promptBook, updatePromptBlueprint, updateChapterPrompt, updateProjectSetup,
     changePromptStage: (stage:PromptWorkspaceStage) => {try{setPromptWorkspaceStage(getStore(),stage);setError(null);refreshFromStore();void getStore().flush().catch(err=>setError(String(err)));}catch(err){setError(err instanceof Error?err.message:String(err));}},
     savePromptStory: (content:string,expected:string,options?:{session?:string;quiet?:boolean}) => {if(busy.current)return false;try{savePromptStoryManuscript(getStore(),content,expected,options?.session);setError(null);refreshFromStore();void getStore().flush().catch(err=>setError(String(err)));return true;}catch(err){if(!options?.quiet)setError(err instanceof Error?err.message:String(err));return false;}},
     updateWritingStyle: async (profile:string,inputs:StyleInputs) => {if(busy.current)throw new Error('Wait for the current operation to finish.');saveWritingStyle(getStore(),profile,inputs);refreshFromStore();await getStore().flush();},

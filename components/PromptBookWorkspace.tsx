@@ -1,4 +1,7 @@
 import {PromptStoryStudio} from './PromptStoryStudio';
+import {PromptSetupStage} from './PromptSetupStage';
+import type {StorySettings} from '../types';
+import type {ProjectInput} from '../utils/novel/v2/types';
 import { useFillHeight } from '../utils/useFillHeight';
 import type {AgentLogEntry} from '../types';
 import type {TokenTotals} from '../utils/tokenUsage';
@@ -48,10 +51,10 @@ function PromptEditor({bookTitle,value,stale,busy,onSave,onDirty,styleProfile,di
   </div>
  </div>;
 }
-export default function PromptBookWorkspace({value,busy,label,error,onContinue,onSaveBlueprint,onSavePrompt,onExport,onSettings,saveStatus,onCheck,onFix,onGenerateStory,onStop,writingChapter,liveText,onSaveStyle,onGenerateStyle,onStageChange,onSaveStory,onReset,onLibrary,navSlot,titleSlot,publication,agentLogs,tokenTotals,lastSavedAt,autosaveStatus}:{
+export default function PromptBookWorkspace({value,busy,label,error,onContinue,onSaveBlueprint,onSavePrompt,onExport,onSettings,saveStatus,onCheck,onFix,onGenerateStory,onStop,writingChapter,liveText,onSaveStyle,onGenerateStyle,onStageChange,onSaveStory,onReset,onUpdateSetup,onLibrary,navSlot,titleSlot,publication,agentLogs,tokenTotals,lastSavedAt,autosaveStatus}:{
  value:PromptBook;agentLogs?:AgentLogEntry[];tokenTotals?:TokenTotals;lastSavedAt?:number;autosaveStatus?:{state:'saved'|'saving'|'error';error?:string};busy:boolean;label?:string;error?:string|null;onContinue:()=>void;
  onSaveBlueprint:(plan:BookBlueprint)=>Promise<void>;onSavePrompt:(chapter:number,system:string,prompt:string)=>Promise<void>;
- onExport:()=>void;onSettings:()=>void;saveStatus?:string;onCheck?:(chapters:number[])=>Promise<void>;onFix?:(review:string,index:number)=>Promise<void>;onGenerateStory?:(restart?:boolean)=>Promise<void>;onStop?:()=>void;writingChapter?:number;liveText?:string;onStageChange?:(stage:PromptWorkspaceStage)=>void;onSaveStory?:(content:string,expected:string,options?:ManualSaveOptions)=>boolean;onReset?:()=>void;onLibrary?:()=>void;navSlot?:HTMLElement|null;titleSlot?:HTMLElement|null;publication?:Pick<React.ComponentProps<typeof BookDisplay>,'author'|'onAuthorChange'|'imprint'|'onImprintChange'|'coverImage'|'onCoverChange'>;onSaveStyle?:(profile:string,inputs:StyleInputs)=>Promise<void>;onGenerateStyle?:(inputs:StyleInputs)=>Promise<void>;
+ onExport:()=>void;onSettings:()=>void;saveStatus?:string;onCheck?:(chapters:number[])=>Promise<void>;onFix?:(review:string,index:number)=>Promise<void>;onGenerateStory?:(restart?:boolean)=>Promise<void>;onStop?:()=>void;writingChapter?:number;liveText?:string;onStageChange?:(stage:PromptWorkspaceStage)=>void;onSaveStory?:(content:string,expected:string,options?:ManualSaveOptions)=>boolean;onReset?:()=>void;onUpdateSetup?:(input:ProjectInput,settings:StorySettings)=>Promise<void>;onLibrary?:()=>void;navSlot?:HTMLElement|null;titleSlot?:HTMLElement|null;publication?:Pick<React.ComponentProps<typeof BookDisplay>,'author'|'onAuthorChange'|'imprint'|'onImprintChange'|'coverImage'|'onCoverChange'>;onSaveStyle?:(profile:string,inputs:StyleInputs)=>Promise<void>;onGenerateStyle?:(inputs:StyleInputs)=>Promise<void>;
 }) {
  const bookTitle=value.blueprint?.title||value.brief.input.title||'';
  // An unsaved outline edit is kept in the book's workspace state and comes back, still unsaved, after a reload.
@@ -115,6 +118,7 @@ export default function PromptBookWorkspace({value,busy,label,error,onContinue,o
  const stageNav=<>
     {onLibrary&&<button type="button" className="h-[30px] px-3 text-xs font-medium rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100 transition-colors" onClick={onLibrary} title="All books in Documents/NovelGenerator">Library</button>}
     <nav aria-label="Book workflow stages" className="inline-flex p-0.5 bg-zinc-900 border border-zinc-800 rounded-lg">
+     {onUpdateSetup&&<button className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${view==='setup'?'bg-zinc-800 text-zinc-100 font-semibold shadow-sm':'text-zinc-400 hover:text-zinc-200'}`} disabled={unsaved} onClick={()=>changeView('setup')} title="Change the project setup: premise, genre, chapter count and writing style. Saving marks the current outline and prompts outdated.">0. Setup</button>}
      <button className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${view==='prompts'?'bg-zinc-800 text-zinc-100 font-semibold shadow-sm':'text-zinc-400 hover:text-zinc-200'}`} disabled={unsaved} onClick={()=>changeView('prompts')}>1. Prompts</button>
      <button className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${view==='story'?'bg-zinc-800 text-zinc-100 font-semibold shadow-sm':'text-zinc-400 hover:text-zinc-200'}`} disabled={unsaved} onClick={()=>changeView('story')}>2. Story</button>
      <button className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${view==='editing'?'bg-zinc-800 text-zinc-100 font-semibold shadow-sm':'text-zinc-400 hover:text-zinc-200'}`} disabled={busy||unsaved||!editableStory} onClick={()=>changeView('editing')} title={!editableStory?'Editing unlocks after all chapters are written':undefined}>3. Editing</button>
@@ -151,7 +155,8 @@ export default function PromptBookWorkspace({value,busy,label,error,onContinue,o
   {(view==='audio'||audioOpened)&&<div hidden={view!=='audio'}>{hasAudioStudio
    ?<AudioStudio bookKey={coverTitle||value.brief.input.premise.slice(0,80)} initialTitle={coverTitle} initialChapters={value.story?.chapters?.map(c=>({index:c.chapter,title:`Chapter ${c.chapter}`,text:c.text}))} timecodes={timecodesPanel}/>
    :timecodesPanel}</div>}
-  {view==='cover'||view==='publish'||view==='audio'||(view==='editing'&&editableStory)?null:view==='story'?<PromptStoryStudio book={value} running={busy&&!!writingChapter} writingChapter={writingChapter} liveText={liveText} selectedChapter={active==='plan'?1:active} onChapterSelect={setActive} logs={agentLogs} tokens={tokenTotals} savedAt={lastSavedAt} saveStatus={autosaveStatus} error={error} onResume={!busy&&!unsaved&&storyCurrent&&!styleNeedsGeneration(value)?async()=>{setWriting(true);try{await onGenerateStory?.();}finally{setWriting(false);}}:undefined}/>:<>
+  {view==='setup'&&onUpdateSetup?<PromptSetupStage book={value} busy={busy} onApply={async(input,settings)=>{await onUpdateSetup(input,settings);changeView('prompts');}}/>:
+  view==='cover'||view==='publish'||view==='audio'||(view==='editing'&&editableStory)?null:view==='story'?<PromptStoryStudio book={value} running={busy&&!!writingChapter} writingChapter={writingChapter} liveText={liveText} selectedChapter={active==='plan'?1:active} onChapterSelect={setActive} logs={agentLogs} tokens={tokenTotals} savedAt={lastSavedAt} saveStatus={autosaveStatus} error={error} onResume={!busy&&!unsaved&&storyCurrent&&!styleNeedsGeneration(value)?async()=>{setWriting(true);try{await onGenerateStory?.();}finally{setWriting(false);}}:undefined}/>:<>
   <WritingStylePanel bookTitle={bookTitle} book={value} busy={busy} onSave={onSaveStyle} onGenerate={onGenerateStyle} onDirty={setStyleDirty} blocked={editing||Object.values(dirty).some(Boolean)}/>
   {styleNeedsGeneration(value)&&<p className="text-sm text-amber-200">Generate or save a style profile before writing the story.</p>}
   <div className="grid gap-5 lg:grid-cols-[290px_minmax(0,1fr)] items-start">

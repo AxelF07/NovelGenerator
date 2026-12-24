@@ -2,7 +2,7 @@ import type {ProjectStore} from '../v2/store';
 import {assembleManuscript,parseBookChapters} from '../manuscript';
 import {savePromptBook,type PromptBook} from './index';
 import type {PromptStory} from './actions';
-export type PromptWorkspaceStage='prompts'|'story'|'editing'|'cover'|'publish'|'audio';
+export type PromptWorkspaceStage='setup'|'prompts'|'story'|'editing'|'cover'|'publish'|'audio';
 /** `session` ties the revisions of one manual editing session together: autosaves while typing keep one "before". */
 export interface StoryEditRevision {at:string;before:PromptStory;session?:string}
 export function canEditPromptStory(book:PromptBook):boolean {
@@ -18,7 +18,7 @@ export function promptStoryMetadata(book:PromptBook) {
 }
 export function setPromptWorkspaceStage(store:ProjectStore,stage:PromptWorkspaceStage) {
  const book=store.loadAuthor()?.promptPlanning;if(!book)throw new Error('Prompt project not found.');
- if(!['prompts','story','editing','cover','publish','audio'].includes(stage))throw new Error('Unknown workspace stage.');
+ if(!['setup','prompts','story','editing','cover','publish','audio'].includes(stage))throw new Error('Unknown workspace stage.');
  if(stage==='editing'&&!canEditPromptStory(book))throw new Error('Finish writing all chapters before opening the editing stage.');
  book.workspaceStage=stage;savePromptBook(store,book);return book;
 }

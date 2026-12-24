@@ -103,6 +103,34 @@ export function renderChapterPrompt(state: PromptBook, brief: ChapterBrief): Cha
   const prompt = `Напиши главу ${card.chapter} «${card.title}» книги «${plan.title}» одним проходом, приблизительно на ${Math.round(input.target_total_words / input.chapter_count)} слов.\n\nИСХОДНЫЕ ТРЕБОВАНИЯ АВТОРА\n${JSON.stringify(planningBrief(state))}\n\nДРАМАТИЧЕСКАЯ ЗАДАЧА\n${brief.dramaticTask}\n\nНАЧАЛЬНАЯ СИТУАЦИЯ\n${brief.initialState}\n\nИНТЕРЕСЫ И СОПРОТИВЛЕНИЕ\n${brief.interests}\n\nПРИЧИННЫЙ МАРШРУТ\n${brief.causalRoute.map(s => `— ${s}`).join('\n')}\n\nРАСКРЫТИЯ ДЛЯ ЧИТАТЕЛЯ В ЭТОЙ ГЛАВЕ (новое для героя узнаётся через действие; собственные прошлые действия он уже помнит)\n${plan.facts.filter(f => f.introducedIn === card.chapter).map(f => f.description).join('\n') || 'Отдельных обязательных раскрытий не назначено.'}\n\nФИНАЛ\n${brief.ending}\n\nПИСАТЕЛЬСКАЯ СВОБОДА\n${brief.freedom}\nРазвивай сопротивление и решения, а не повторное объяснение уже понятого.\n\nПРЕЕМСТВЕННОСТЬ\n${card.chapter === 1 ? 'Начало книги. Предыдущей прозы нет.' : 'Перед написанием сюда должен быть добавлен фактический текст или актуальное состояние после предыдущей главы. Если оно отличается от запланированного начала, не переписывай прошлое и не выдавай несостоявшееся событие за факт.'}\nЗапланированный результат главы: ${card.outcome}\nСвязь с продолжением: ${card.handoff}`;
   return { chapter:card.chapter, title:card.title, system, prompt, sourceRevision:state.revision };
 }
+/** Replace the project's setup from the 0. Setup stage. Any change bumps the revision, so the
+ * outline and every chapter prompt become outdated and are regenerated from the new brief;
+ * manual prompt edits are replaced. A smaller chapter count also drops the prompts and the
+ * written chapters beyond it, so stage 2. Story stays consistent with the new count. */
+export function reconfigurePromptBook(store: ProjectStore, input: ProjectInput, settings: StorySettings): PromptBook {
+ const author = store.loadAuthor();
+ const state = author?.promptPlanning;
+ if (!state) throw new Error('Prompt project not found.');
+ const countChanged = input.chapter_count !== state.brief.input.chapter_count;
+ const changed = JSON.stringify(input) !== JSON.stringify(state.brief.input) || JSON.stringify(settings) !== JSON.stringify(state.brief.settings);
+ if (!changed) { state.workspaceStage = 'prompts'; savePromptBook(store, state); return state; }
+ store.saveInput(input);
+ state.brief = { input: structuredClone(input), settings: structuredClone(settings) };
+ state.revision++;
+ // The outline was planned from the old brief; replan it together with every prompt.
+ state.blueprint = undefined;
+ state.phase = 'blueprint';
+ if (countChanged) {
+  state.prompts = state.prompts.filter(p => p.chapter <= input.chapter_count);
+  if (state.story) state.story = { ...state.story, chapters: state.story.chapters.filter(c => c.chapter <= input.chapter_count) };
+  state.storyEdits = undefined;
+ }
+ state.workspaceStage = 'prompts';
+ savePromptBook(store, state);
+ const draft = store.loadAuthor();
+ if (draft) store.saveAuthor({ ...draft, input_key: JSON.stringify(state.brief) });
+ return state;
+}
 export function initializePromptBook(input: ProjectInput, settings: StorySettings, store: ProjectStore): PromptBook {
   const state: PromptBook = {version:1, brief:{input:structuredClone(input),settings:structuredClone(settings)}, phase:'blueprint',revision:1,prompts:[],updatedAt:new Date().toISOString()};
   store.saveInput(input);

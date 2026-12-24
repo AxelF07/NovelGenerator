@@ -26,6 +26,8 @@ interface UserInputProps {
   onSubmit: () => void;
   isLoading: boolean;
   planningOnly?: boolean;
+  /** Label of the submit button; the 0. Setup stage reuses this form with its own wording. */
+  submitLabel?: string;
 }
 
 const UserInput: React.FC<UserInputProps> = ({
@@ -42,6 +44,7 @@ const UserInput: React.FC<UserInputProps> = ({
   onSubmit,
   isLoading,
   planningOnly = false,
+  submitLabel,
 }) => {
   const [providerConfig, setProviderConfig] = useState<LLMProviderConfig>(() => getStoredProviderConfig());
   const [validator, setValidator] = useState<LLMProviderConfig & { enabled: boolean }>(() => {
@@ -429,7 +432,7 @@ const UserInput: React.FC<UserInputProps> = ({
       {planningOnly && <p className="text-xs text-zinc-500 mt-4">First, the model prepares a shared outline and prompts for every chapter. Prose generation is a separate step.</p>}
       <div className="flex justify-end pt-1">
         <Button type="submit" disabled={isLoading || !storyPremise || numChapters < MIN_CHAPTERS || numChapters > MAX_CHAPTERS} variant="primary">
-          {isLoading ? 'Preparing…' : planningOnly ? 'Create outline and chapter prompts' : 'Start Generation'}
+          {isLoading ? 'Preparing…' : submitLabel || (planningOnly ? 'Create outline and chapter prompts' : 'Start Generation')}
         </Button>
       </div>
 

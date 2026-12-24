@@ -30,7 +30,7 @@ const App: React.FC = () => {
   const [stageNavSlot, setStageNavSlot] = React.useState<HTMLDivElement | null>(null);
   const [bookTitleSlot, setBookTitleSlot] = React.useState<HTMLDivElement | null>(null);
   const {
-    promptBook, updatePromptBlueprint, updateChapterPrompt, checkPrompts, fixPromptIssue, generatePromptStory, stopPromptOperation, updateWritingStyle, generateWritingStyle, changePromptStage, savePromptStory,
+    promptBook, updatePromptBlueprint, updateChapterPrompt, updateProjectSetup, checkPrompts, fixPromptIssue, generatePromptStory, stopPromptOperation, updateWritingStyle, generateWritingStyle, changePromptStage, savePromptStory,
     storyPremise,
     setStoryPremise,
     numChapters,
@@ -396,7 +396,7 @@ const App: React.FC = () => {
         ) : (<>
         {!showProgress && !promptBook && errorPanel}
 
-        {promptBook && <PromptBookWorkspace value={promptBook} busy={isLoading} label={developmentLabel} error={error} onContinue={handleContinue} onSaveBlueprint={updatePromptBlueprint} onSavePrompt={updateChapterPrompt} onCheck={checkPrompts} onFix={fixPromptIssue} onStageChange={changePromptStage} publication={{author:authorName,onAuthorChange:handleAuthorChange,imprint:imprintData,onImprintChange:handleImprintChange,coverImage:coverImageUrl,onCoverChange:handleCoverChange}} onSaveStory={savePromptStory} agentLogs={agentLogs} tokenTotals={tokenTotals} lastSavedAt={lastSavedAt} autosaveStatus={autosaveStatus} onReset={handleReset} onLibrary={() => setShowLibrary(true)} navSlot={stageNavSlot} titleSlot={bookTitleSlot} onSaveStyle={updateWritingStyle} onGenerateStyle={generateWritingStyle} onGenerateStory={generatePromptStory} onStop={stopPromptOperation} writingChapter={currentChapterProcessing} liveText={liveDraft?.text} onExport={exportProject} onSettings={editSettings} saveStatus={autosaveStatus?.state} />}
+        {promptBook && <PromptBookWorkspace value={promptBook} busy={isLoading} label={developmentLabel} error={error} onContinue={handleContinue} onSaveBlueprint={updatePromptBlueprint} onSavePrompt={updateChapterPrompt} onCheck={checkPrompts} onFix={fixPromptIssue} onStageChange={changePromptStage} publication={{author:authorName,onAuthorChange:handleAuthorChange,imprint:imprintData,onImprintChange:handleImprintChange,coverImage:coverImageUrl,onCoverChange:handleCoverChange}} onSaveStory={savePromptStory} agentLogs={agentLogs} tokenTotals={tokenTotals} lastSavedAt={lastSavedAt} autosaveStatus={autosaveStatus} onReset={handleReset} onUpdateSetup={updateProjectSetup} onLibrary={() => setShowLibrary(true)} navSlot={stageNavSlot} titleSlot={bookTitleSlot} onSaveStyle={updateWritingStyle} onGenerateStyle={generateWritingStyle} onGenerateStory={generatePromptStory} onStop={stopPromptOperation} writingChapter={currentChapterProcessing} liveText={liveDraft?.text} onExport={exportProject} onSettings={editSettings} saveStatus={autosaveStatus?.state} />}
 
         {currentStep === GenerationStep.Idle && !finalBookContent && !promptBook && isResumable && !showProgress && (
           <div className="border border-zinc-800 bg-zinc-900/40 rounded p-4 md:p-5 text-sm text-zinc-300 space-y-3">
