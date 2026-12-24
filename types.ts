@@ -281,6 +281,8 @@ export type ChapterMode = 'full' | 'scene';
 // Story settings for genre, tone, and narrative style
 export interface StorySettings {
   sceneLayout?: 'classic-three-scenes' | 'flexible';
+  /** The language the book is written in, as a BOOK_LANGUAGES code. */
+  language?: string;
   writingMethod?: 'outliner' | 'hybrid' | 'discovery';
   storyStructure?: string;
   seriesContext?: string;
@@ -336,4 +338,6 @@ export interface LLMProviderConfig {
   /** Anthropic model id (e.g. claude-opus-5-5). Absent means the server's default. */
   anthropicModel?: string;
   compatibleModel?: string;
+  /** Author asked the API-compatible server to answer without reasoning (LM Studio, Qwen3, Gemma…). */
+  compatibleNoThinking?: boolean;
 }

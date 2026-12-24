@@ -4,7 +4,7 @@ import { Button } from './common/Button';
 import { TextArea } from './common/TextArea';
 import { Input } from './common/Input';
 import { Combo } from './common/Combo';
-import { GEMINI_MODEL_NAME, MIN_CHAPTERS, MAX_CHAPTERS } from '../constants';
+import { GEMINI_MODEL_NAME, MIN_CHAPTERS, MAX_CHAPTERS, BOOK_LANGUAGES } from '../constants';
 import { GENRE_CHOICES } from '../utils/genreList';
 import { getStoredProviderConfig, getStoredValidatorConfig, getStoredSecondWriterConfig, saveStoredProviderConfig, saveStoredValidatorConfig, saveStoredSecondWriterConfig } from '../services/llmService';
 import { fetchHuggingFaceModels } from '../services/hfBrowserService';
@@ -202,7 +202,7 @@ const UserInput: React.FC<UserInputProps> = ({
             </div>
           </div>
 
-          {providerConfig.provider==='compatible' && <div className="mt-4 pt-3 border-t border-zinc-800 space-y-3">{compatibleEndpointField('author')}{listedField('compatible', 'API model', providerConfig.compatibleModel, model => { const updated = { ...providerConfig, compatibleModel: model }; setProviderConfig(updated); saveStoredProviderConfig(updated); }, 'model-id', 'OpenAI-compatible Chat Completions. Optional key stays in API settings.')}</div>}
+          {providerConfig.provider==='compatible' && <div className="mt-4 pt-3 border-t border-zinc-800 space-y-3">{compatibleEndpointField('author')}{listedField('compatible', 'API model', providerConfig.compatibleModel, model => { const updated = { ...providerConfig, compatibleModel: model }; setProviderConfig(updated); saveStoredProviderConfig(updated); }, 'model-id', 'OpenAI-compatible Chat Completions. Optional key stays in API settings.')}<div className="flex items-center justify-between gap-2"><p className="text-xs text-zinc-500">Disable thinking (reasoning) for reasoning models such as Qwen or Gemma. The server is asked in every known way; if it still thinks, the trace is cut from the answer.</p><button type="button" role="switch" aria-checked={providerConfig.compatibleNoThinking === true} onClick={()=>{const updated={...providerConfig,compatibleNoThinking:providerConfig.compatibleNoThinking!==true};setProviderConfig(updated);saveStoredProviderConfig(updated)}} className={`shrink-0 h-6 px-2.5 text-xs font-medium rounded transition-colors ${providerConfig.compatibleNoThinking===true?'bg-zinc-200 text-zinc-900 font-semibold shadow-sm':'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'}`}>{providerConfig.compatibleNoThinking===true?'Thinking off':'Thinking on'}</button></div></div>}
           {providerConfig.provider==='anthropic' && <div className="mt-4 pt-3 border-t border-zinc-800">{listedField('anthropic', 'Anthropic model', providerConfig.anthropicModel, model => { const updated = { ...providerConfig, anthropicModel: model || undefined }; setProviderConfig(updated); saveStoredProviderConfig(updated); }, 'claude-opus-5-5', 'Uses ANTHROPIC_API_KEY from .env.local. Empty means claude-opus-5-5.')}</div>}
           {providerConfig.provider==='huggingface' && <div className="mt-4 pt-3 border-t border-zinc-800">{hfField('Hugging Face model', providerConfig.hfModel, model => {const updated={...providerConfig,hfModel:model||undefined};setProviderConfig(updated);saveStoredProviderConfig(updated);})}</div>}
           {/* Gemini Details */}
@@ -405,6 +405,19 @@ const UserInput: React.FC<UserInputProps> = ({
                   options={[{value:'past',label:'Past Tense (Standard)'},{value:'present',label:'Present Tense'}]} />
                 <p className="text-[11px] text-zinc-500 mt-1">
                   Standard fiction past tense narration.
+                </p>
+              </div>
+
+              {/* Writing Language */}
+              <div>
+                <label htmlFor="language" className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  Writing language
+                </label>
+                <Combo id="language" selectionOnly value={storySettings.language || 'en'}
+                  onChange={language=>setStorySettings({...storySettings,language})} className="text-xs font-mono"
+                  options={BOOK_LANGUAGES.map(l=>({value:l.code,label:l.name}))} />
+                <p className="text-[11px] text-zinc-500 mt-1">
+                  The manuscript and dialogue are written in this language.
                 </p>
               </div>
           </div>

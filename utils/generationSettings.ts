@@ -1,3 +1,4 @@
+import { BOOK_LANGUAGES } from '../constants';
 import type { StorySettings } from '../types';
 import type { ProjectInput } from './novel/v2/types';
 export const MAIN_FORM_KEY='novelGenerator_main_form';
@@ -52,8 +53,10 @@ export function buildProjectInput(premise:string,chapters:number,settings:StoryS
   if(!Number.isSafeInteger(words)||words<1)throw new Error('Set a positive Target words per chapter.');
   const voice = settings.narrativeVoice || 'third-limited';
   const tense = settings.tense || 'past';
-  return {planning_version:2,...(settings.sceneLayout?{scene_layout:settings.sceneLayout}:{}),...(settings.writingMethod?{writing_method:settings.writingMethod}:{}),...(settings.storyStructure?.trim()?{story_structure:settings.storyStructure.trim()}:{}),premise,chapter_count:chapters,genre:settings.genre||'fantasy',target_total_words:words*chapters,...(title?.trim()?{title:title.trim()}:{}),...(settings.seriesContext?.trim()?{series_context:settings.seriesContext.trim()}:{}),...(settings.comparableBooks?.trim()?{comparable_books:settings.comparableBooks.trim()}:{}),author_requirements:[
+  const languageName = settings.language ? BOOK_LANGUAGES.find(l => l.code === settings.language)?.name : undefined;
+  return {planning_version:2,...(settings.language?{language:settings.language}:{}),...(settings.sceneLayout?{scene_layout:settings.sceneLayout}:{}),...(settings.writingMethod?{writing_method:settings.writingMethod}:{}),...(settings.storyStructure?.trim()?{story_structure:settings.storyStructure.trim()}:{}),premise,chapter_count:chapters,genre:settings.genre||'fantasy',target_total_words:words*chapters,...(title?.trim()?{title:title.trim()}:{}),...(settings.seriesContext?.trim()?{series_context:settings.seriesContext.trim()}:{}),...(settings.comparableBooks?.trim()?{comparable_books:settings.comparableBooks.trim()}:{}),author_requirements:[
     `Voice: ${voice}.`,settings.tone?`Tone: ${settings.tone}.`:'',
+    languageName?`Write the book in ${languageName}.`:'',
     settings.writingStyle?`Style: ${settings.writingStyle}.`:'',settings.targetAudience?`Audience: ${settings.targetAudience}.`:'',
     `Tense: ${tense}.`,settings.ending?`Ending: ${settings.ending}.`:'',
     settings.intimacy?`Intimate scenes: ${settings.intimacy}.`:'',

@@ -32,3 +32,13 @@ it('enforces third-limited and past tense as absolute standard defaults when omi
 
 
 it('restores writing-style references without injecting excerpt text into plot requirements',()=>{const values=new Map<string,string>();vi.stubGlobal('localStorage',{getItem:(k:string)=>values.get(k)||null,setItem:(k:string,v:string)=>values.set(k,v)});saveGenerationSettings({styleInstructions:'Terse dialogue',proseSamples:'An unrelated reference character',targetWordsPerChapter:1000});const settings=readGenerationSettings({});expect(settings.styleInstructions).toBe('Terse dialogue');expect(settings.proseSamples).toBe('An unrelated reference character');expect(JSON.stringify(buildProjectInput('A missing key',3,settings))).not.toContain('An unrelated reference character');});
+it('carries the chosen writing language into the project input and the author requirements',()=>{
+ const input=buildProjectInput('A stranger arrives',3,{language:'fr',targetWordsPerChapter:1000});
+ expect(input.language).toBe('fr');
+ expect(input.author_requirements).toContain('Write the book in French.');
+});
+it('adds no language clause when the language was never chosen',()=>{
+ const input=buildProjectInput('A stranger arrives',3,{targetWordsPerChapter:1000});
+ expect(input.language).toBeUndefined();
+ expect(input.author_requirements).not.toContain('Write the book');
+});

@@ -18,6 +18,7 @@ import { blindWriterContext, readBlind, readBlindPrefix } from './blindContext';
 import { extractUsedImagery, stripSubtextDecoding, joinScenesWithCameraBreaks, smoothSceneTransition, smoothAndJoinChapterScenes } from './craftRules';
 import type { TrackedPropState, WorldContinuityState } from './types';
 import type { ProgressStage } from '../v2/orchestrator';
+import { BOOK_LANGUAGES } from '../../../constants';
 import { reviseManuscript, editorialReport, manuscriptText, EDITORIAL_FOCUSES, CORE_EDITORIAL_FOCUSES } from './editorial';
 
 export const AUDIT_STAGES = new Set(['craft-dev-review', 'craft-lit-review', 'craft-preflight', 'craft-beta-reader', 'craft-comparables', 'craft-observe']);
@@ -257,7 +258,9 @@ function parseJson<T>(raw: string): T {
 
 const wc = (text: string): number => (text.trim() ? text.trim().split(/\s+/).length : 0);
 
-export const CRAFT_SYSTEM = `You are a master fiction author writing a published literary novel.
+/** The writer's craft system prompt; languageName sets the language the manuscript is written in. */
+export function craftSystem(languageName: string): string {
+return `You are a master fiction author writing a published literary novel.
 You follow the rigorous craft principles of "How Books Are Written: Craft, Structure, and Bestseller Techniques":
 
 THE CORE MODEL: TWO LEVELS OF CRAFT & ONE LAW
@@ -287,7 +290,11 @@ THE CORE MODEL: TWO LEVELS OF CRAFT & ONE LAW
    - NARRATIVE PERSPECTIVE & TENSE (THE 85% ABSOLUTE STANDARD):
      * Third Person Limited (Third-Person Limited POV): Anchor strictly inside the viewpoint character's sensory perception and immediate consciousness. Use he/she/they.
      * Past Tense (Past Tense Narration): The invisible font of fiction («The lock gave under his thumb. Bruce stepped inside and pulled the door shut behind him.»). All narration, stage business, and beats must be written in past tense (walked, looked, gave, spoke), NEVER present tense.
-   - Clean, professional fiction prose in English only. Continuous story text with natural paragraph transitions. No meta-commentary, chapter headings, or author notes in the manuscript text.`;
+   - Clean, professional fiction prose in ${languageName} only. Continuous story text with natural paragraph transitions. No meta-commentary, chapter headings, or author notes in the manuscript text.`;
+}
+
+/** The system prompt for an English book, the default writing language. */
+export const CRAFT_SYSTEM = craftSystem('English');
 
 export async function runCraftBook(
   input: ProjectInput,
@@ -760,7 +767,8 @@ INSTRUCTIONS FOR WRITER:
           context += `\n\n${transitionRule}`;
         }
       }
-      const baseSystem = architecture ? DRAFT_WRITER_SYSTEM : CRAFT_SYSTEM;
+      const languageName = BOOK_LANGUAGES.find(l => l.code === input.language)?.name;
+      const baseSystem = architecture ? DRAFT_WRITER_SYSTEM : craftSystem(languageName || 'English');
       const sceneSystem = transitionRule ? `${baseSystem}\n${transitionRule}` : baseSystem;
       const needsRepair = (receipt: Receipt, prose: string) => architecture
         ? receipt.event.status !== 'enacted' || !receipt.tangibleActionEnacted || receipt.issues.some(i => i.status === 'demonstrated' && ['factual', 'knowledge', 'causal'].includes(i.kind || ''))

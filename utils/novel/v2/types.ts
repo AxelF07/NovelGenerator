@@ -20,6 +20,8 @@ export interface FinalReport {
 
 export interface ProjectInput {
   scene_layout?: 'classic-three-scenes' | 'flexible';
+  /** The language the book is written in, as a BOOK_LANGUAGES code. */
+  language?: string;
   writing_method?: 'outliner' | 'hybrid' | 'discovery';
   story_structure?: string;
   planning_version?: 2;

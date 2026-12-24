@@ -8,7 +8,7 @@ export interface WritingStyleProfile {profile:string;sourceSignature:string;upda
 export const STYLE_LIMITS={instructions:4000,samples:24000,profile:6000};
 export const styleInputs=(settings:StorySettings):StyleInputs=>({instructions:typeof settings.styleInstructions==='string'?settings.styleInstructions:'',samples:typeof settings.proseSamples==='string'?settings.proseSamples:''});
 export function styleSourceSignature(book:PromptBook):string {
- return JSON.stringify([styleInputs(book.brief.settings),book.brief.input.author_requirements,book.brief.settings.narrativeVoice,book.brief.settings.tense]);
+ return JSON.stringify([styleInputs(book.brief.settings),book.brief.input.author_requirements,book.brief.settings.narrativeVoice,book.brief.settings.tense,book.brief.settings.language]);
 }
 export const writingStyleSignature=(book:PromptBook)=>book.style?.profile.trim()||'';
 export function styleNeedsGeneration(book:PromptBook):boolean {

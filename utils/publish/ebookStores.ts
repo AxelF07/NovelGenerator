@@ -5,6 +5,8 @@
  * shorter side), Google Play Books file guidelines (EPUB with the front cover inside, EpubCheck, cover 640–7200 px).
  */
 
+import { BOOK_LANGUAGES } from '../../constants';
+
 export type EbookStoreId = 'kindle' | 'apple' | 'google';
 
 export interface EbookStore {
@@ -101,16 +103,8 @@ export function guessLanguage(text: string): string {
   return cyrillic > latin ? 'ru' : 'en';
 }
 
-export const LANGUAGES: { code: string; name: string }[] = [
-  { code: 'en', name: 'English' },
-  { code: 'ru', name: 'Russian' },
-  { code: 'de', name: 'German' },
-  { code: 'fr', name: 'French' },
-  { code: 'es', name: 'Spanish' },
-  { code: 'it', name: 'Italian' },
-  { code: 'pt', name: 'Portuguese' },
-  { code: 'uk', name: 'Ukrainian' },
-];
+/** The same language list the Story Setup writes in; publication metadata uses its codes. */
+export const LANGUAGES = BOOK_LANGUAGES;
 
 export type CheckLevel = 'ok' | 'warn' | 'fail';
 export interface EditionCheck { level: CheckLevel; text: string }
