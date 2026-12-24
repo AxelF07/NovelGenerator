@@ -41,7 +41,7 @@ export const Combo: React.FC<{ id: string; value: string; onChange: (value: stri
                 onKeyDown={event=>{if(event.key==='Escape'){box.current?.querySelector<HTMLInputElement>('input')?.focus();setOpen(false);}if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();const row=event.currentTarget.closest('li');const next=event.key==='ArrowDown'?row?.nextElementSibling:row?.previousElementSibling;next?.querySelector<HTMLButtonElement>('button')?.focus();}}}
                 className={`w-full text-left px-3 py-1.5 text-xs flex items-baseline gap-2 hover:bg-zinc-800 light:hover:bg-zinc-100 ${option.value === value ? 'bg-zinc-800/70 light:bg-zinc-100' : ''}`}>
                 <span className="font-mono text-zinc-200 light:text-zinc-900 shrink-0">{selectionOnly?(option.label||option.value):option.value}</span>
-                {!selectionOnly && option.label && <span className="text-zinc-500 truncate">{option.label}</span>}
+                {!selectionOnly && option.label && <span className="text-zinc-500 leading-snug min-w-0">{option.label}</span>}
               </button>
             </li>
           ))}

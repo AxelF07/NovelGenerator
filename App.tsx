@@ -356,7 +356,7 @@ const App: React.FC = () => {
   return (
     <div className={`app-shell w-full bg-zinc-950 text-zinc-300 flex flex-col items-center selection:bg-zinc-700 selection:text-white ${isStudioLayout ? 'studio-viewport h-screen max-h-screen overflow-hidden p-2 md:p-3' : isWorkspace ? 'min-h-screen p-2 md:p-4' : 'min-h-screen p-4 md:p-8'}`}>
       {!isStudioLayout && (
-      <header className={`w-full ${isWorkspace ? 'max-w-[1700px] mb-2 px-2 md:px-4' : 'max-w-4xl mb-6 px-4 md:px-8'} transition-all duration-300`}>
+      <header className={`w-full ${isWorkspace ? 'max-w-[1700px] mb-2 px-2 md:px-4' : 'max-w-6xl mb-6 px-4 md:px-8'} transition-all duration-300`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-5">
             <div className="flex shrink-0 flex-col">
@@ -389,7 +389,7 @@ const App: React.FC = () => {
       </header>
       )}
 
-      <main className={`w-full ${isStudioLayout ? 'studio-main max-w-[1920px] flex-1 min-h-0 flex flex-col p-3 md:p-4 overflow-hidden' : (isWorkspace ? 'max-w-[1700px] px-2 md:px-4 py-1' : 'max-w-4xl p-4 md:p-8')} animate-fade-in transition-all duration-300`}>
+      <main className={`w-full ${isStudioLayout ? 'studio-main max-w-[1920px] flex-1 min-h-0 flex flex-col p-3 md:p-4 overflow-hidden' : (isWorkspace ? 'max-w-[1700px] px-2 md:px-4 py-1' : 'max-w-6xl p-4 md:p-8')} animate-fade-in transition-all duration-300`}>
 
         {showLibrary ? (
           <ProjectLibrary currentTitle={hasProject ? folderTitle : undefined} busy={isLoading} onOpen={openFromLibrary} onNew={() => void newFromLibrary()} onLoad={loadFromLibrary} onReset={hasProject ? () => { if (handleReset()) handleCoverChange(null); } : undefined} />
@@ -451,7 +451,7 @@ const App: React.FC = () => {
         )}
 
         {currentStep === GenerationStep.Idle && !finalBookContent && !promptBook && !isResumable && storeReady && (
-          <UserInput
+          <div className="mx-auto w-full max-w-6xl"><UserInput
             planningOnly
             bookTitle={bookTitleInput}
             setBookTitle={setBookTitleInput}
@@ -465,7 +465,7 @@ const App: React.FC = () => {
             setStorySettings={setStorySettings}
             onSubmit={handleStartGeneration}
             isLoading={isLoading}
-          />
+          /></div>
         )}
         
 

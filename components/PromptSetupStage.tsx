@@ -69,7 +69,7 @@ export function PromptSetupStage({ book, busy, onApply }: PromptSetupStageProps)
         This book's setup, pre-filled from its saved brief. Saving marks the current outline and prompts as outdated: they are replanned and regenerated from the new setup, and manual prompt edits are replaced. A written draft stays available until the story is regenerated.
       </div>
       {message && <p role="status" className="text-sm text-amber-200">{message}</p>}
-      <div className="max-w-3xl">
+      <div className="mx-auto w-full max-w-6xl">
         <UserInput
           planningOnly
           submitLabel="Save setup and mark prompts outdated"
