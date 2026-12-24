@@ -32,6 +32,79 @@ it('streams split UTF-8 events and extracts usage using the configured server an
   expect(chunks).toEqual(['Hello', ' world']);
   expect(providerTokenUsage('compatible', metadata)).toEqual({ input: 12, output: 4 });
 });
+it('retries without response_format when the server rejects json_object (LM Studio style)', async () => {
+  const bodies: any[] = [];
+  vi.stubGlobal('fetch', vi.fn(async (_url, init) => {
+    bodies.push(JSON.parse(init.body));
+    if (bodies.length === 1) { expect(bodies[0].response_format).toEqual({ type: 'json_object' }); return new Response('{"error":"response_format.type must be json_schema or text"}', { status: 400 }); }
+    expect(bodies[1].response_format).toBeUndefined();
+    return sse();
+  }));
+  expect(await generateCompatibleText('write', 'system', 1000, 'my-model', 0.2, { type: 'object' })).toBe('Hello world');
+  expect(bodies).toHaveLength(2);
+});
+it('asks every known way to switch thinking off and cuts any trace that still arrives', async () => {
+  const bodies: any[] = [];
+  vi.stubGlobal('fetch', vi.fn(async (_url, init) => {
+    bodies.push(JSON.parse(init.body));
+    if (bodies.length === 1) return new Response('{"error":"unexpected keyword argument: reasoning_effort"}', { status: 422 });
+    return new Response(new ReadableStream({ start(c) {
+      const e = new TextEncoder();
+      c.enqueue(e.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: '   <thinking>pondering</thinking> Answer', finish_reason: 'stop' } }] })}\n\ndata: [DONE]\n\n`));
+      c.close();
+    } }), { headers: { 'content-type': 'text/event-stream' } });
+  }));
+  expect(await generateCompatibleText('write', 'system', 1000, 'my-model', 0.2, undefined, undefined, undefined, true)).toBe('Answer');
+  expect(bodies[0].chat_template_kwargs).toEqual({ enable_thinking: false });
+  expect(bodies[0].reasoning_effort).toBe('none');
+  expect(bodies[0].reasoning).toEqual({ enabled: false });
+  // The server refused reasoning_effort by name: asked again without it, others kept.
+  expect(bodies[1].reasoning_effort).toBeUndefined();
+  expect(bodies[1].chat_template_kwargs).toEqual({ enable_thinking: false });
+});
+it('falls back to the /no_think soft switch when the server knows no reasoning field', async () => {
+  const bodies: any[] = [];
+  vi.stubGlobal('fetch', vi.fn(async (_url, init) => {
+    bodies.push(JSON.parse(init.body));
+    if (bodies.length < 5) return new Response(`{\"error\":\"unknown argument ${['chat_template_kwargs','reasoning_effort','reasoning'][bodies.length - 1] ?? 'temperature'}\"}`, { status: 400 });
+    expect(bodies[4].chat_template_kwargs).toBeUndefined();
+    expect(bodies[4].reasoning_effort).toBeUndefined();
+    expect(bodies[4].reasoning).toBeUndefined();
+    expect(bodies[4].messages[0].content).toContain('/no_think');
+    return sse();
+  }));
+  expect(await generateCompatibleText('write', 'system', 1000, 'my-model', 0.2, undefined, undefined, undefined, true)).toBe('Hello world');
+  expect(bodies).toHaveLength(5);
+});
+it('cuts <thought> wrappers, unterminated traces and reasoning_content deltas from the answer', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(new ReadableStream({ start(c) {
+    const e = new TextEncoder();
+    c.enqueue(e.encode(
+      `data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: 'hidden chain' } }] })}\n\ndata: ${JSON.stringify({ choices: [{ delta: { content: '<thought>ponder</thought> Real answer' }, finish_reason: 'stop' }] })}\n\ndata: ${JSON.stringify({ choices: [{ delta: { content: '\n\n<thinking>pondering' }, finish_reason: 'stop' }] })}\n\ndata: [DONE]\n\n`));
+    c.close();
+  } }), { headers: { 'content-type': 'text/event-stream' } })));
+  expect(await generateCompatibleText('write', 'system', 1000, 'my-model', 0.2, undefined, undefined, undefined, true)).toBe('Real answer');
+});
+it('drops the thinking fields one by one when the server refuses them without naming one (vLLM style)', async () => {
+  const bodies: any[] = [];
+  vi.stubGlobal('fetch', vi.fn(async (_url, init) => {
+    bodies.push(JSON.parse(init.body));
+    if (bodies.length < 5) return new Response('{"object":"error","message":"Unexpected argument, aborting"}', { status: 400 });
+    expect(bodies[4].chat_template_kwargs).toBeUndefined();
+    expect(bodies[4].reasoning_effort).toBeUndefined();
+    expect(bodies[4].reasoning).toBeUndefined();
+    expect(bodies[4].messages[0].content).toContain('/no_think');
+    return sse();
+  }));
+  expect(await generateCompatibleText('write', 'system', 1000, 'my-model', 0.2, undefined, undefined, undefined, true)).toBe('Hello world');
+  expect(bodies).toHaveLength(5);
+});
+it('cuts the trace before the live callback on a non-streaming answer', async () => {
+  const chunks: string[] = [];
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ choices: [{ message: { content: '<thinking>pondering</thinking> Answer' }, finish_reason: 'stop' }] })));
+  expect(await generateCompatibleText('write', 'system', 1000, 'my-model', 0.2, undefined, t => chunks.push(t), undefined, true)).toBe('Answer');
+  expect(chunks).toEqual(['Answer']);
+});
 it('supports keyless local APIs and nonstream JSON responses', async () => {
   vi.stubEnv('COMPATIBLE_API_KEY', '');
   vi.stubGlobal('fetch', vi.fn(async (_url, init) => {

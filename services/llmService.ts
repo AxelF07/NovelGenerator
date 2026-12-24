@@ -27,6 +27,7 @@ export function getStoredProviderConfig(): LLMProviderConfig {
     return {
       provider: parsed.provider === 'compatible' ? 'compatible' : parsed.provider === 'anthropic' ? 'anthropic' : parsed.provider === 'huggingface' ? 'huggingface' : parsed.provider === 'ollama' ? 'ollama' : 'gemini',
       ...(typeof parsed.compatibleModel === 'string' && parsed.compatibleModel.trim() ? { compatibleModel: parsed.compatibleModel.trim() } : {}),
+      ...(parsed.compatibleNoThinking === true ? { compatibleNoThinking: true } : {}),
       ...(typeof parsed.hfModel === 'string' && parsed.hfModel.trim() ? { hfModel: parsed.hfModel.trim() } : {}),
       ...(typeof parsed.anthropicModel === 'string' && parsed.anthropicModel.trim() ? { anthropicModel: parsed.anthropicModel.trim() } : {}),
       ollamaEndpoint: parsed.ollamaEndpoint || DEFAULT_OLLAMA_ENDPOINT,
@@ -55,6 +56,7 @@ export function getStoredValidatorConfig(): LLMProviderConfig | undefined {
     return {
       provider: parsed.provider === 'compatible' ? 'compatible' : parsed.provider === 'anthropic' ? 'anthropic' : parsed.provider === 'huggingface' ? 'huggingface' : parsed.provider === 'ollama' ? 'ollama' : 'gemini',
       ...(typeof parsed.compatibleModel === 'string' && parsed.compatibleModel.trim() ? { compatibleModel: parsed.compatibleModel.trim() } : {}),
+      ...(parsed.compatibleNoThinking === true ? { compatibleNoThinking: true } : {}),
       ...(typeof parsed.hfModel === 'string' && parsed.hfModel.trim() ? { hfModel: parsed.hfModel.trim() } : {}),
       ...(typeof parsed.anthropicModel === 'string' && parsed.anthropicModel.trim() ? { anthropicModel: parsed.anthropicModel.trim() } : {}),
       ollamaEndpoint: parsed.ollamaEndpoint || DEFAULT_OLLAMA_ENDPOINT,
@@ -92,6 +94,7 @@ export function getStoredSecondWriterConfig(): LLMProviderConfig | undefined {
     return {
       provider: parsed.provider === 'compatible' ? 'compatible' : parsed.provider === 'anthropic' ? 'anthropic' : parsed.provider === 'huggingface' ? 'huggingface' : parsed.provider === 'ollama' ? 'ollama' : 'gemini',
       ...(typeof parsed.compatibleModel === 'string' && parsed.compatibleModel.trim() ? { compatibleModel: parsed.compatibleModel.trim() } : {}),
+      ...(parsed.compatibleNoThinking === true ? { compatibleNoThinking: true } : {}),
       ...(typeof parsed.hfModel === 'string' && parsed.hfModel.trim() ? { hfModel: parsed.hfModel.trim() } : {}),
       ...(typeof parsed.anthropicModel === 'string' && parsed.anthropicModel.trim() ? { anthropicModel: parsed.anthropicModel.trim() } : {}),
       ollamaEndpoint: parsed.ollamaEndpoint || DEFAULT_OLLAMA_ENDPOINT,
@@ -159,7 +162,7 @@ export async function generateText(
   };
   let result: string;
   if (config.provider === 'compatible') {
-    result = await gatewayText('/api/compatible', 'Compatible API', { prompt, system: systemInstruction, maxTokens, model: config.compatibleModel, temperature, schema: schema || (jsonOnly ? { type: 'object' } : undefined) }, recordUsage, live);
+    result = await gatewayText('/api/compatible', 'Compatible API', { prompt, system: systemInstruction, maxTokens, model: config.compatibleModel, temperature, schema: schema || (jsonOnly ? { type: 'object' } : undefined), noThinking: config.compatibleNoThinking === true }, recordUsage, live);
   } else if (config.provider === 'anthropic') {
     result = await generateAnthropicBrowserText(prompt, systemInstruction, maxTokens, config.anthropicModel, temperature, schema || (jsonOnly ? {type:'object'} : undefined),recordUsage,live);
   } else if (config.provider === 'huggingface') {
@@ -224,7 +227,7 @@ export async function generateTextStream(
 
   let result: string;
   if (config.provider === 'compatible') {
-    result = await gatewayText('/api/compatible', 'Compatible API', { prompt, system: systemInstruction, maxTokens, model: config.compatibleModel, temperature, schema }, undefined, { onChunk: wrappedOnChunk });
+    result = await gatewayText('/api/compatible', 'Compatible API', { prompt, system: systemInstruction, maxTokens, model: config.compatibleModel, temperature, schema, noThinking: config.compatibleNoThinking === true }, undefined, { onChunk: wrappedOnChunk });
   } else if (config.provider === 'anthropic') {
     result = await generateAnthropicBrowserText(prompt, systemInstruction, maxTokens, config.anthropicModel, temperature, schema, undefined, { onChunk: wrappedOnChunk });
   } else if (config.provider === 'huggingface') {

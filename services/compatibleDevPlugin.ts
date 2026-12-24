@@ -28,12 +28,13 @@ export function compatibleDevPlugin():Plugin {
           (input.model!==undefined&&(typeof input.model!=='string'||!input.model.trim()))||
           (input.maxTokens!==undefined&&(!Number.isInteger(input.maxTokens)||input.maxTokens<1||input.maxTokens>131072))||
           (input.temperature!==undefined&&(!Number.isFinite(input.temperature)||input.temperature<0||input.temperature>2))||
-          (input.schema!==undefined&&(!input.schema||typeof input.schema!=='object'||Array.isArray(input.schema))))throw Error();
+          (input.schema!==undefined&&(!input.schema||typeof input.schema!=='object'||Array.isArray(input.schema)))||
+          (input.noThinking!==undefined&&typeof input.noThinking!=='boolean'))throw Error();
         }catch{res.statusCode=400;res.end(JSON.stringify({error:'Invalid Compatible request'}));return;}
         let metadata:unknown;
         res.setHeader('Content-Type','application/x-ndjson');
         const event = (value: unknown) => res.write(JSON.stringify(value)+'\n');
-        try{const text=await generateCompatibleText(input.prompt,input.system,input.maxTokens,input.model,input.temperature,input.schema,delta=>event({delta}),value=>{metadata=value});event({text,metadata});res.end();}
+        try{const text=await generateCompatibleText(input.prompt,input.system,input.maxTokens,input.model,input.temperature,input.schema,delta=>event({delta}),value=>{metadata=value},input.noThinking===true);event({text,metadata});res.end();}
         catch(error){event({error:error instanceof Error?error.message:'Compatible request failed',metadata});res.end();}
       });
     });
