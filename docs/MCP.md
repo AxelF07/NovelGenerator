@@ -100,7 +100,7 @@ app's log as `agent` and are never reported back to it.
 
 `set_outline`, `set_prompt` and `set_style` refuse to replace an edit the person has not saved, unless they pass `force`.
 
-What the agent sees comes from the book folder (the project autosave and `план/рабочее состояние.json`: the
+What the agent sees comes from the book folder (the project autosave and `план/рабочее состояние.json` — "plan/working state.json", the app's literal workspace-state file: the
 editorial chat, unsaved drafts, the editor's undo history) and from the app's description of its screen.
 
 ## The app and the agent together

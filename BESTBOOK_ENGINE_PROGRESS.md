@@ -1,90 +1,90 @@
-# Bestbook engine: ход реализации и доказательства
+# Bestbook engine: implementation progress and evidence
 
-Статус: реализация продолжается. Цель — весь `BESTBOOK_ENGINE_PLAN.md`; промежуточные результаты не заменяют её и не означают завершения.
+Status: implementation continues. The goal is the whole of `BESTBOOK_ENGINE_PLAN.md`; intermediate results do not replace it and do not mean completion.
 
-## Подключённый путь
+## Connected path
 
-Новые проекты проходят последовательные авторские операции из `planning.ts`, затем исполнение текущей сцены через `runtime.ts`. Исходный `packet.json` теперь является представлением авторской архитектуры. Старые незавершённые проекты сохраняют прежний путь продолжения; явное редактирование старой книги восстанавливает рабочий материал из её текста.
+New projects run the sequential authorial operations from `planning.ts`, then execution of the current scene through `runtime.ts`. The original `packet.json` is now a representation of the authored architecture. Old unfinished projects keep the former continuation path; explicit editing of an old book restores working material from its text.
 
-Руководство целиком в запросы больше не отправляется. Правила конкретных действий находятся в `craftRules.ts`. Черновой писатель получает текущие действия, разрешённые знания, речевые профили и выбранный способ повествования. Развязка и глобальный авторский план в его запрос не включаются.
+The guide is no longer sent into requests as a whole. Rules for specific actions live in `craftRules.ts`. The draft writer receives current actions, permitted knowledge, speech profiles and the chosen mode of narration. The resolution and the global authorial plan are not included in its request.
 
-## Пункты плана
+## Plan items
 
-| № | Реализованное авторское действие | Место в движке | Нынешнее доказательство |
+| № | Implemented authorial action | Place in the engine | Current evidence |
 | --- | --- | --- | --- |
-| 1 | Договор → форма → логлайн → синопсис → дальнейшая разработка | `planning.ts` | Последовательность в основном `runCraftBook`; тест `authorEngine` |
-| 2 | Реальные события с причиной, доступом, средством, результатом и следами | `storyWorld.ts`, `planning.ts` | Ссылки и причинный порядок; отдельный пример физической загадки |
-| 3 | Обещания, продвижение и сценическая расплата влияют на задания | `promises.ts`, `runtime.ts` | Вклад текущей сцены передаётся автору её исполнения |
-| 4 | Причинная сеть и фактический фронт последствий | `sceneGraph.ts`, `runtime.ts` | Потерянный ключ меняет доступные действия следующей сцены |
-| 5 | Убеждение/код, тактики, цена, выбор и персонажные профили | `characters.ts`, `planning.ts` | Испытательная арка; действующий характер включён в писательское задание |
-| 6 | Собственная линия противодействия и знания действующих лиц | `opposition.ts`, `planning.ts` | Текущий ответ строится с учётом фактически доступных агенту сведений |
-| 7 | Ресурсы, отношения и потеря безопасных выходов | `storyWorld.ts`, `sceneGraph.ts` | Фактические изменения ресурсов сворачиваются в актуальное состояние |
-| 8 | Подготовка от развязки назад и текущие действия посадки | `payoffs.ts`, `planning.ts` | Сценическая подготовка и переосмысление улики; общая редакция умеет переносить раскрытие |
-| 9 | Раздельное знание персонажей и читательское раскрытие | `revelations.ts`, `runtime.ts` | Различение POV/временных линий; будущий факт не передаётся писателю до приобретения |
-| 10 | Реакция читателя → авторское решение → изменение исполнения | `readerAdaptation.ts`, `runtime.ts` | Решение сохраняется и участвует в следующем задании; прошлые сцены защищены |
-| 11 | Эмоциональные контрасты, дистанция, временной масштаб, ритм | `pacing.ts`, `prose.ts` | Профиль сцены определяет способ исполнения; длинные планы строятся пакетами |
-| 12 | Подробный, гибридный, исследовательский методы; гибкая композиция | `form.ts`, `runtime.ts`, настройки | Разные допустимые изменения ненаписанного маршрута; проверена передача настроек из UI |
-| 13 | Индивидуальные речь и восприятие присутствующих персонажей | `characters.ts`, `prose.ts` | Речевые профили и оптика конкретного POV передаются текущему писателю |
-| 14 | Контекстная проза вместо универсальной микродетализации | `pacing.ts`, `prose.ts` | Разные инструкции для обзора, внешнего плана, близкого и глубокого POV |
-| 15 | Единый план структурной перестройки, затем согласованные замены | `revision.ts`, `editorial.ts` | Перенос повторного раскрытия; прерванная правка возобновляется; вся ревизия применяется атомарно |
-| 16 | Черновик отдельно от структуры, строки, copyedit и корректуры | `craftOrchestrator.ts`, `editorial.ts` | Клише откладываются в задачи редакции, не вызывая переписывание каждой черновой сцены |
+| 1 | Contract → form → logline → synopsis → further development | `planning.ts` | Sequence in the main `runCraftBook`; `authorEngine` test |
+| 2 | Real events with cause, access, means, result and traces | `storyWorld.ts`, `planning.ts` | References and causal order; a separate example of a physical puzzle |
+| 3 | Promises, progress and scenic payoff affect directives | `promises.ts`, `runtime.ts` | The current scene's contribution is passed to its executor |
+| 4 | Causal network and the actual front of consequences | `sceneGraph.ts`, `runtime.ts` | A lost key changes the next scene's available actions |
+| 5 | Belief/code, tactics, price, choice and character profiles | `characters.ts`, `planning.ts` | A testing arc; the active character included in the writing directive |
+| 6 | An independent opposition line and the actors' knowledge | `opposition.ts`, `planning.ts` | The current response is built from what the agent actually knows |
+| 7 | Resources, relationships and loss of safe exits | `storyWorld.ts`, `sceneGraph.ts` | Actual resource changes fold into the current state |
+| 8 | Backward preparation from the resolution and current seating actions | `payoffs.ts`, `planning.ts` | Scenic setup and clue rethinking; the general edit can move a disclosure |
+| 9 | Separate character knowledge and reader disclosure | `revelations.ts`, `runtime.ts` | POV/time-line distinction; a future fact is not given to the writer before acquisition |
+| 10 | Reader reaction → authorial decision → changed execution | `readerAdaptation.ts`, `runtime.ts` | The decision is saved and participates in the next directive; past scenes are protected |
+| 11 | Emotional contrasts, distance, time scale, rhythm | `pacing.ts`, `prose.ts` | The scene profile determines the execution mode; long plans are built in batches |
+| 12 | Detailed, hybrid, exploratory methods; flexible composition | `form.ts`, `runtime.ts`, settings | Different permitted changes to the unwritten route; settings transfer from the UI verified |
+| 13 | Individual speech and perception of present characters | `characters.ts`, `prose.ts` | Speech profiles and the specific POV optics are passed to the current writer |
+| 14 | Contextual prose instead of universal micro-detailing | `pacing.ts`, `prose.ts` | Different instructions for overview, external plan, close and deep POV |
+| 15 | One structural plan for the whole rebuild, then coordinated replacements | `revision.ts`, `editorial.ts` | Moving a repeated disclosure; an interrupted edit resumes; the whole revision applies atomically |
+| 16 | Draft separate from structure, line, copyedit and proofreading | `craftOrchestrator.ts`, `editorial.ts` | Clichés are deferred to editorial tasks, not causing a rewrite of every draft scene |
 
-Это подтверждения подключения механики. Они сами по себе не доказывают литературный эффект на ответах реальной модели.
+These are confirmations that the mechanics are connected. By themselves they do not prove the literary effect on a real model's responses.
 
-## Сохранность и продолжение
+## Preservation and continuation
 
-- Состояние движка, артефакты и операции хранятся в существующих файлах проекта и экспортируются вместе с книгой.
-- Результат операции связан с SHA-256 входов, рецептом операции и собственной ревизией.
-- Результат, запись о его источниках и статус операции сохраняются одним снимком.
-- История предыдущих JSON-артефактов сохраняется; восстановление отмечает зависимую работу устаревшей.
-- Ответ, пришедший после изменения входов операции, не может перезаписать новое состояние.
-- Фактически показанное хранится отдельно от авторского плана; изменения требуют точных цитат.
-- Неизвестные события старой книги остаются неизвестными. Возможные исправления отделены от наблюдений.
-- Полная структурная ревизия применяется вместе с авторским состоянием через `commitRevision`.
-- Уже восстановленный режим трёх сцен на главу остаётся стандартным; гибкий режим выбирается явно.
-- Human approval в генерацию не добавлен.
+- Engine state, artifacts and operations are stored in the existing project files and exported with the book.
+- An operation result is bound to the SHA-256 of its inputs, the operation recipe and its own revision.
+- The result, its provenance record and the operation status are saved in one snapshot.
+- The history of previous JSON artifacts is kept; restoration marks dependent work as stale.
+- A response arriving after a change to the operation's inputs cannot overwrite the new state.
+- What is actually shown is stored separately from the authorial plan; changes require exact quotes.
+- Unknown events of an old book remain unknown. Possible repairs are separated from observations.
+- A full structural revision is applied together with the authorial state through `commitRevision`.
+- The already restored three-scenes-per-chapter mode remains the standard; the flexible mode is chosen explicitly.
+- Human approval has not been added to generation.
 
-## Длинные книги
+## Long books
 
-- Причинные карточки: не более шести сцен в одном ответе.
-- Партитура ритма: не более двенадцати сцен в ответе.
-- Структурная редакция: общая стратегия, затем пакеты целевых сцен; источники и зависимости адресуются по ID.
-- Сводки глав привязаны к точной версии прозы и содержат проверяемые цитаты.
-- Для длинного текста итоговый авторский контекст строится из этих сводок; полировка получает точный текст своей главы.
-- Слепые читатели получают настоящую прозу по порядку и собственную читательскую память, без авторского досье.
-- Читательские результаты кэшируются по прочитанным версиям; изменения текста делают их устаревшими.
+- Causal cards: at most six scenes in one response.
+- Rhythm score: at most twelve scenes in a response.
+- Structural editing: an overall strategy, then batches of target scenes; sources and dependencies are addressed by ID.
+- Chapter summaries are bound to the exact prose version and contain verifiable quotes.
+- For long text the final authorial context is built from these summaries; polishing receives the exact text of its chapter.
+- Blind readers receive the real prose in order and their own reader memory, without the authorial dossier.
+- Reader results are cached by the versions read; text changes make them stale.
 
-## Проверки, выполненные в процессе
+## Checks performed along the way
 
-- Полный набор на промежуточном состоянии: 189 тестов прошли, типы и сборка успешны. После последующих исправлений набор будет запущен повторно.
-- Дополнительные сценарии: детективная физическая улика, триллер с потерей выходов, испытание кода, история отношений с ценой сближения.
-- Дополнительные тесты: длинный читательский контекст, безопасное восстановление артефакта, защита от устаревшего ответа, разделение enum-ссылок в схеме.
-- UI: `tests/fixtures/engine-workshop.html`; проверены гибридный метод, гибкая композиция и заданная форма. Эта страница только строит вход, не запускает модель и не открывает пользовательское хранилище проекта.
-- Скриншот UI: `/tmp/bestbook-engine-settings.png`.
+- The full set at an intermediate state: 189 tests passed, types and build successful. After subsequent fixes the set will be run again.
+- Additional scenarios: a detective physical clue, a thriller with lost exits, a code trial, a relationship story with the price of closening.
+- Additional tests: long reader context, safe artifact restoration, stale-response protection, enum-reference separation in the schema.
+- UI: `tests/fixtures/engine-workshop.html`; hybrid method, flexible composition and a given form verified. This page only builds the input; it does not run a model or open the user's project store.
+- UI screenshot: `/tmp/bestbook-engine-settings.png`.
 
-## Реальный сквозной прогон
+## Real end-to-end run
 
-Папка: `runs/bestbook-engine-live`. Отдельный `MemoryProjectStore`; пользовательская книга и её автосохранения не используются как вход.
+Folder: `runs/bestbook-engine-live`. A separate `MemoryProjectStore`; the user's book and its autosaves are not used as input.
 
-Сюжет: архивистка исследует изменённый приливный журнал, гибель профсоюзного организатора и готовящийся снос насосной станции. Требуется физическое объяснение смерти и дорогой выбор героини. Объём: три главы, ориентир 3600 слов.
+Plot: an archivist investigates an altered tide log, the death of a union organizer and a planned demolition of the pumping station. A physical explanation of the death and an expensive choice for the heroine are required. Length: three chapters, target 3600 words.
 
-Используется настроенный локальный шлюз `127.0.0.1:8080`, модель `auto`. Первоначальный отказ автоматической проверки разрешений разрешён после проверки назначения и границ синтетического теста; запуск согласован инструментом.
+Uses the configured local gateway `127.0.0.1:8080`, model `auto`. The initial automatic permission-check refusal was allowed after verifying the purpose and boundaries of the synthetic test; the run was agreed with the tool.
 
-Реальный прогон уже выявил и привёл к исправлениям:
+The real run already found and fixed:
 
-1. Отсутствие нативного JSON-режима в совместимом транспорте для структурированных операций.
-2. Неоднозначность ссылочных полей: описание события вместо его ID.
-3. Ошибку компилятора схем: переиспользуемый объект примитивного типа распространил enum на несвязанные текстовые поля. Исправлено независимым копированием дескрипторов; добавлен тест.
-4. Необходимость сохранять результат и его запись о происхождении одним снимком.
+1. The absence of a native JSON mode in the compatible transport for structured operations.
+2. Ambiguity of reference fields: a description of an event instead of its ID.
+3. A schema compiler error: a reusable primitive-type object spread an enum onto unrelated text fields. Fixed by independent descriptor copying; a test was added.
+4. The need to save the result and its provenance record in one snapshot.
 
-Повреждённый этим дефектом этап синтетического проекта восстановлен из сохранённой истории. Исходные ответы модели, запросы и снимок до восстановления оставлены для разбора. Готовые авторские решения не удаляются ради чистого теста.
+The stage damaged by this defect was restored from the saved history. The original model responses, requests and the pre-restoration snapshot are kept for analysis. Finished authorial decisions are not deleted for the sake of a clean test.
 
-**Сейчас прогон продолжается. Полная новая книга ещё не получена и не прочитана. Это обязательная незавершённая часть цели.**
+**The run continues now. A full new book has not yet been obtained and read. This is the mandatory unfinished part of the goal.**
 
-## Что требуется до завершения цели
+## What is required before the goal is complete
 
-- Довести реальный прогон до полного текста и редакции; разбирать причины остановок, исправляя движок, а не подменяя результат вручную.
-- Прочитать весь полученный текст и оценить реальную причинность, подготовку раскрытия, выбор героя, эмоциональный эффект и различимость голосов.
-- Проверить финальные изменения кода полным набором тестов, типами и сборкой.
-- Провести аудит всего `BESTBOOK_ENGINE_PLAN.md` по текущим файлам и результатам, включая сохранения, экспорт, возобновление и ограничения длинного контекста.
-- Записать фактические ограничения. Нельзя объявлять цель выполненной только по числу тестов или наличию модулей.
+- Carry the real run to full text and editing; analyze the causes of stops, fixing the engine rather than substituting the result by hand.
+- Read the entire obtained text and assess real causality, disclosure preparation, the hero's choice, emotional effect and voice distinguishability.
+- Verify the final code changes with the full test set, types and build.
+- Audit the whole of `BESTBOOK_ENGINE_PLAN.md` against current files and results, including saves, export, resumption and long-context limits.
+- Record the actual limitations. The goal cannot be declared done on the number of tests or the presence of modules alone.

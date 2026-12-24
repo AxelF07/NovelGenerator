@@ -1,109 +1,109 @@
-# Требования к обложкам и графическим материалам (Cover Specifications)
+# Cover and graphics material requirements (Cover Specifications)
 
-> Как делать обложки под каждый формат, safe zones, чек-лист и A/B-тесты — в [COVER_DESIGN_GUIDE.md](COVER_DESIGN_GUIDE.md).
+> How to make covers for each format, safe zones, the checklist and A/B tests — see [COVER_DESIGN_GUIDE.md](COVER_DESIGN_GUIDE.md).
 
-> **Ключевое правило по DPI:**
-> **Онлайн** (экран): DPI ни на что не влияет — важны только размеры в пикселях. Поле DPI в файле может быть 72 или 300, картинка от этого не меняется.
-> **Офлайн** (печать): **300 DPI строго обязательно** — и именно в реальных пикселях, а не в поле метаданных.
+> **The key DPI rule:**
+> **Online** (screen): DPI has no effect — only pixel dimensions matter. The DPI field in the file can be 72 or 300; the image does not change because of it.
+> **Offline** (print): **300 DPI strictly required** — and in real pixels, not in a metadata field.
 
 ---
 
-# ОНЛАЙН (экран)
+# ONLINE (screen)
 
-Общее для всех онлайн-форматов: цвет **RGB / sRGB**, файлы **JPG или PNG** (исключения указаны), DPI не важен.
+Common to all online formats: color **RGB / sRGB**, files **JPG or PNG** (exceptions noted), DPI does not matter.
 
-## 1. Цифровые книги и аудио
+## 1. Digital books and audio
 
-| Формат / Площадка | Разрешение (px) | Соотношение | DPI | Файл и лимиты | Примечания |
+| Format / Platform | Resolution (px) | Ratio | DPI | File and limits | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Обложка eBook (Amazon KDP)** | `1600 × 2560` | 1:1.6 | не важен | JPG или TIFF (PNG не принимается), RGB, < 50 МБ | Мин. 625 × 1000, макс. 10 000 px по стороне. Подходит и для Apple Books, Kobo, Google Play |
-| **Обложка аудиокниги (ACX / Audible)** | `3000 × 3000` (мин. `2400 × 2400`) | 1:1 | мин. 72 | JPG / PNG / TIF, RGB 24-bit, **≤ 8 МБ** | Строго квадрат на всю площадь, без рамок. Название и автор обязательны. Без штрихкодов/QR, цен, длительности, бренда Audible. Нижний правый угол — под бейдж «Only from Audible» |
-| **Обложка аудиокниги (Google Play Books)** | `3000 × 3000` | 1:1 (рекомендовано) | мин. 72 | JPG / PNG | Допустимо 1024–7200 px по стороне |
+| **eBook cover (Amazon KDP)** | `1600 × 2560` | 1:1.6 | not important | JPG or TIFF (PNG is not accepted), RGB, < 50 MB | Min. 625 × 1000, max. 10,000 px per side. Also suitable for Apple Books, Kobo, Google Play |
+| **Audiobook cover (ACX / Audible)** | `3000 × 3000` (min. `2400 × 2400`) | 1:1 | min. 72 | JPG / PNG / TIF, RGB 24-bit, **≤ 8 MB** | Strictly square, full bleed, no borders. Title and author required. No barcodes/QR, prices, duration, Audible branding. Bottom-right corner reserved for the "Only from Audible" badge |
+| **Audiobook cover (Google Play Books)** | `3000 × 3000` | 1:1 (recommended) | min. 72 | JPG / PNG | 1024–7200 px per side acceptable |
 
-## 2. Видео и YouTube
+## 2. Video and YouTube
 
-| Тип материала | Разрешение (px) | Соотношение | DPI | Назначение |
+| Material type | Resolution (px) | Ratio | DPI | Purpose |
 | :--- | :--- | :--- | :--- | :--- |
-| **Обложка для видео YouTube** | `1280 × 720` | 16:9 | не важен | Превью ролика (thumbnail), JPG/PNG, до 2 МБ, мин. ширина 640 px. Правый нижний угол закрыт таймкодом |
-| **Кадр для видео YouTube** | `1920 × 1080` | 16:9 | не важен | Full HD слайд / заставка / фон для видеоряда |
+| **YouTube video cover** | `1280 × 720` | 16:9 | not important | Video thumbnail, JPG/PNG, up to 2 MB, min. width 640 px. Bottom-right corner covered by the timecode |
+| **YouTube video frame** | `1920 × 1080` | 16:9 | not important | Full HD slide / title card / background for the video sequence |
 
-## 3. Соцсети, промо и маркетинг
+## 3. Social networks, promo and marketing
 
-| Формат | Разрешение (px) | Соотношение | DPI | Площадки | Примечания |
+| Format | Resolution (px) | Ratio | DPI | Platforms | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Пост для ленты (вертикальный)** | `1080 × 1350` | 4:5 | не важен | Instagram, Facebook | В сетке профиля Instagram превью обрезается до 3:4 — важное держать по центру |
-| **Квадратный пост** | `1080 × 1080` | 1:1 | не важен | Instagram, VK, Facebook, Telegram | — |
-| **Stories, Reels, Shorts, TikTok** | `1080 × 1920` | 9:16 | не важен | Вертикальный полноэкранный контент | Верх (~250 px), низ (~480–660 px) и правая колонка (~120–180 px) закрыты интерфейсом |
-| **Изображение для поста X / Twitter** | `1600 × 900` | 16:9 | не важен | X / Twitter, лента | До 5 МБ. **Это не шапка профиля** — шапка `1500 × 500` (3:1) |
-| **Pinterest-пин** | `1000 × 1500` | 2:3 | не важен | Pinterest | До 20 МБ; пины длиннее 1:2.1 обрезаются в ленте |
+| **Feed post (vertical)** | `1080 × 1350` | 4:5 | not important | Instagram, Facebook | In the Instagram profile grid the preview is cropped to 3:4 — keep important content centered |
+| **Square post** | `1080 × 1080` | 1:1 | not important | Instagram, VK, Facebook, Telegram | — |
+| **Stories, Reels, Shorts, TikTok** | `1080 × 1920` | 9:16 | not important | Vertical full-screen content | Top (~250 px), bottom (~480–660 px) and right column (~120–180 px) are covered by the interface |
+| **X / Twitter post image** | `1600 × 900` | 16:9 | not important | X / Twitter, feed | Up to 5 MB. **This is not the profile header** — the header is `1500 × 500` (3:1) |
+| **Pinterest pin** | `1000 × 1500` | 2:3 | not important | Pinterest | Up to 20 MB; pins longer than 1:2.1 are cropped in the feed |
 
 ---
 
-# ОФЛАЙН (печать)
+# OFFLINE (print)
 
-## 4. Печатные обложки KDP Paperback — общие требования
+## 4. KDP Paperback print covers — common requirements
 
-| Параметр | Требование KDP |
+| Parameter | KDP requirement |
 | :--- | :--- |
-| Файл | **Один PDF**: задняя сторона + корешок + лицевая одним изображением. Рекомендовано ≤ 40 МБ (жёсткий предел 650 МБ) |
-| Разрешение | **Мин. 300 DPI**, изображения в макете в масштабе 100% |
-| Цвет | **CMYK**. Не смешивать цветовые пространства; spot-цвета перевести в CMYK. ICC-профили KDP удаляет — на них не рассчитывать |
-| Bleed (вылет) | **0.125" (38 px)** сверху, снизу и по внешним краям — фон должен уходить за линию обреза |
-| Safe zone | Текст и важное — **не ближе 0.125" (38 px) к линии обреза**, т.е. ≥ 75 px от края файла. Рамки не рекомендуются; если есть — ≥ 0.25" от обреза |
-| Корешок | Текст на корешке — только если **больше 79 страниц**; отступ текста от сгибов ≥ 0.0625" (≈ 19 px) |
-| Штрихкод ISBN | Правый нижний угол задней сторонки; оставить свободной зону ≈ **2" × 1.2" (600 × 360 px)**. Если свой штрихкод не дан, KDP ставит его сам |
-| Шрифты | Мин. 7 pt, встроены в PDF; прозрачности сведены; без меток обреза и слоя шаблона |
+| File | **A single PDF**: back cover + spine + front cover as one image. Recommended ≤ 40 MB (hard limit 650 MB) |
+| Resolution | **Min. 300 DPI**, layout images at 100% scale |
+| Color | **CMYK**. Do not mix color spaces; convert spot colors to CMYK. KDP removes ICC profiles — do not rely on them |
+| Bleed | **0.125" (38 px)** top, bottom and outer edges — the background must extend past the trim line |
+| Safe zone | Text and important content — **no closer than 0.125" (38 px) to the trim line**, i.e. ≥ 75 px from the file edge. Borders are not recommended; if present — ≥ 0.25" from trim |
+| Spine | Spine text only if **more than 79 pages**; text offset from the folds ≥ 0.0625" (≈ 19 px) |
+| ISBN barcode | Bottom-right corner of the back cover; leave a free area of ≈ **2" × 1.2" (600 × 360 px)**. If no own barcode is given, KDP places one automatically |
+| Fonts | Min. 7 pt, embedded in the PDF; transparencies flattened; no trim marks or template layer |
 
-## 5. Размеры разворота (300 DPI, **белая бумага**)
+## 5. Wrap sizes (300 DPI, **white paper**)
 
-Размер = bleed + задняя + корешок + лицевая + bleed. Корешок = страницы × **0.002252"** (белая бумага).
-⚠️ **Для кремовой бумаги** (0.0025"/стр.) корешок толще — эти размеры не подходят, пересчитать в [калькуляторе KDP](https://kdp.amazon.com/cover-calculator).
+Size = bleed + back + spine + front + bleed. Spine = pages × **0.002252"** (white paper).
+⚠️ **For cream paper** (0.0025"/page) the spine is thicker — these sizes do not apply; recompute in the [KDP calculator](https://kdp.amazon.com/cover-calculator).
 
-### Формат 5 × 8 дюймов (Trim Size 5" × 8")
+### 5 × 8 inch format (Trim Size 5" × 8")
 
-| Количество страниц | Разрешение разворота (px) | Корешок (px) | DPI |
+| Page count | Wrap resolution (px) | Spine (px) | DPI |
 | :--- | :--- | :--- | :--- |
-| **150 стр.** | `3176 × 2475` | 101 | 300 |
-| **200 стр.** | `3210 × 2475` | 135 | 300 |
-| **250 стр.** | `3244 × 2475` | 169 | 300 |
-| **300 стр.** | `3278 × 2475` | 203 | 300 |
-| **350 стр.** | `3311 × 2475` | 236 | 300 |
-| **400 стр.** | `3345 × 2475` | 270 | 300 |
+| **150 pages** | `3176 × 2475` | 101 | 300 |
+| **200 pages** | `3210 × 2475` | 135 | 300 |
+| **250 pages** | `3244 × 2475` | 169 | 300 |
+| **300 pages** | `3278 × 2475` | 203 | 300 |
+| **350 pages** | `3311 × 2475` | 236 | 300 |
+| **400 pages** | `3345 × 2475` | 270 | 300 |
 
-### Формат 5.5 × 8.5 дюймов (Trim Size 5.5" × 8.5")
+### 5.5 × 8.5 inch format (Trim Size 5.5" × 8.5")
 
-| Количество страниц | Разрешение разворота (px) | Корешок (px) | DPI |
+| Page count | Wrap resolution (px) | Spine (px) | DPI |
 | :--- | :--- | :--- | :--- |
-| **150 стр.** | `3476 × 2625` | 101 | 300 |
-| **200 стр.** | `3510 × 2625` | 135 | 300 |
-| **250 стр.** | `3544 × 2625` | 169 | 300 |
-| **300 стр.** | `3578 × 2625` | 203 | 300 |
-| **350 стр.** | `3611 × 2625` | 236 | 300 |
-| **400 стр.** | `3645 × 2625` | 270 | 300 |
+| **150 pages** | `3476 × 2625` | 101 | 300 |
+| **200 pages** | `3510 × 2625` | 135 | 300 |
+| **250 pages** | `3544 × 2625` | 169 | 300 |
+| **300 pages** | `3578 × 2625` | 203 | 300 |
+| **350 pages** | `3611 × 2625` | 236 | 300 |
+| **400 pages** | `3645 × 2625` | 270 | 300 |
 
-### Формат 6 × 9 дюймов (Trim Size 6" × 9")
+### 6 × 9 inch format (Trim Size 6" × 9")
 
-| Количество страниц | Разрешение разворота (px) | Корешок (px) | DPI |
+| Page count | Wrap resolution (px) | Spine (px) | DPI |
 | :--- | :--- | :--- | :--- |
-| **150 стр.** | `3776 × 2775` | 101 | 300 |
-| **200 стр.** | `3810 × 2775` | 135 | 300 |
-| **250 стр.** | `3844 × 2775` | 169 | 300 |
-| **300 стр.** | `3878 × 2775` | 203 | 300 |
-| **350 стр.** | `3911 × 2775` | 236 | 300 |
-| **400 стр.** | `3945 × 2775` | 270 | 300 |
+| **150 pages** | `3776 × 2775` | 101 | 300 |
+| **200 pages** | `3810 × 2775` | 135 | 300 |
+| **250 pages** | `3844 × 2775` | 169 | 300 |
+| **300 pages** | `3878 × 2775` | 203 | 300 |
+| **350 pages** | `3911 × 2775` | 236 | 300 |
+| **400 pages** | `3945 × 2775` | 270 | 300 |
 
-> Лицевая сторона печатной обложки больше eBook-обложки (для 6×9 с bleed ≈ `1838 × 2775` px). Исходник `1600 × 2560` для печати мал — мастер-изображение готовить в высоком разрешении.
+> The front of a print cover is larger than the eBook cover (for 6×9 with bleed ≈ `1838 × 2775` px). The `1600 × 2560` source is too small for print — prepare the master image at high resolution.
 
 ---
 
-## Что исправлено по сравнению с прошлой версией
+## What was fixed compared to the previous version
 
-| Было | Стало | Почему |
+| Was | Now | Why |
 | :--- | :--- | :--- |
-| eBook KDP — 300 DPI | DPI не важен | Экранный формат; KDP оценивает только пиксели (в справке указано 72) |
-| ACX — `3000 × 3000` без оговорок | Мин. `2400 × 2400`, рекомендовано 3000; ≤ 8 МБ | Официальная справка ACX |
-| `1600 × 900` — «шапка профиля X» | Изображение для поста; шапка — `1500 × 500` | Разные форматы |
-| Печать: «CMYK или sRGB с профилем» | Только CMYK | KDP требует CMYK и удаляет профили |
-| Печать: safe zone 0.25" для всего | Текст ≥ 0.125" от обреза; 0.25" — только для рамок | Официальная справка KDP |
-| Не было указано | Размеры — для белой бумаги; для кремовой пересчитать | Корешок на кремовой толще |
-| Штрихкод «с отступом от краёв» | Зона ≈ 2" × 1.2" в правом нижнем углу задней сторонки | Конкретный размер |
+| eBook KDP — 300 DPI | DPI does not matter | Screen format; KDP evaluates only pixels (the help page says 72) |
+| ACX — `3000 × 3000` without caveats | Min. `2400 × 2400`, 3000 recommended; ≤ 8 MB | Official ACX help |
+| `1600 × 900` — "X profile header" | Post image; the header is `1500 × 500` | Different formats |
+| Print: "CMYK or sRGB with profile" | CMYK only | KDP requires CMYK and removes profiles |
+| Print: 0.25" safe zone for everything | Text ≥ 0.125" from trim; 0.25" — only for borders | Official KDP help |
+| Not specified | Sizes — for white paper; recompute for cream | The cream-paper spine is thicker |
+| Barcode "with margin from edges" | Area ≈ 2" × 1.2" in the bottom-right corner of the back cover | Concrete size |

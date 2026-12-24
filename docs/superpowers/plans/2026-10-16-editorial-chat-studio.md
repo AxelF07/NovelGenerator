@@ -1016,7 +1016,7 @@ Done.`;
     };
 
     const response = await runEditorialTurn({
-      userPrompt: 'Замени canister на cylinder в первой главе',
+      userPrompt: 'Replace canister with cylinder in the first chapter',
       bookContent: SAMPLE_MANUSCRIPT,
       history: [],
       callModel: mockCallModel,

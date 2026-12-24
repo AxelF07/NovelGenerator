@@ -1,328 +1,316 @@
-у меня проблема в редактировании книги -- ллм плохо видит проблемы сюжта что делать
+i have a problem with editing the book -- the llm sees plot problems badly, what to do
 
-Проблема в том, что при чтении сырого художественного текста внимание LLM размывается: она тратит вычислительный ресурс на оценку красоты фраз, грамматики и локальной связности соседних абзацев, полностью упуская глобальную причинно-следственную связь. Кроме того, из-за sycophancy bias (стремления угодить пользователю) модели склонны сами додумывать оправдания сюжетным дырам.
+The problem is that when reading raw literary text, the LLM's attention gets diluted: it spends compute on judging the beauty of phrases, grammar and the local coherence of neighboring paragraphs, completely missing the global cause-and-effect chain. Moreover, because of sycophancy bias (the drive to please the user), models tend to invent justifications for plot holes themselves.
 
-Чтобы заставить LLM видеть именно проблемы сюжета (структурный эдитинг / developmental editing), нужно отобрать у неё художественный текст и перевести задачу из области литературы в область формальной логики и графов состояний.
+To force the LLM to see exactly the plot problems (structural editing / developmental editing), you need to take the literary text away from it and translate the task from the realm of literature into the realm of formal logic and state graphs.
 
-Вот 5 архитектурных приёмов, которые решают эту проблему:
+Here are 5 architectural techniques that solve this problem:
 
-1. Снятие «прозаического шума» (Reverse Outlining)
-Никогда не просите модель искать сюжетные дыры напрямую в тексте главы. Сначала сделайте обратную декомпозицию:
+1. Removing "prose noise" (Reverse Outlining)
+Never ask the model to hunt for plot holes directly in the chapter text. First do a reverse decomposition:
 
-Шаг 1 (Экстракция): Попросите быструю модель выжать из готовой главы сухой технический лог событий (список фактов без прилагательных и метафор). Формат: [Кто] -> [Что сделал] -> [Какой результат] -> [Кто при этом присутствовал].
+Step 1 (Extraction): Ask a fast model to squeeze a dry technical log of events out of the finished chapter (a list of facts without adjectives and metaphors). Format: [Who] -> [What they did] -> [What result] -> [Who was present].
 
-Шаг 2 (Аудит): Подайте этот сухой лог (вместе с логами предыдущих глав) модели-редактору (лучше всего использовать reasoning-модели). На сухом скелете из 20 строчек противоречия, рояли в кустах и топтание на месте видны мгновенно.
+Step 2 (Audit): Feed this dry log (together with the logs of previous chapters) to an editor model (reasoning models are best). On a dry skeleton of 20 lines, contradictions, chekhov's guns and spinning in place are visible instantly.
 
-2. Тест «Но или Поэтому» (Causal Chain Validation)
-Создатели «Южного парка» Трей Паркер и Мэтт Стоун сформулировали золотое правило сценарного мастерства: если между сценами можно поставить слова «И затем» (And then) — сюжет сломан и скучен. Между сценами должны стоять только «Поэтому» (Therefore) или «Но» (But).
+2. The "But or Therefore" Test (Causal Chain Validation)
+The creators of "South Park", Trey Parker and Matt Stone, formulated the golden rule of screenwriting: if you can put the words "And then" between scenes — the plot is broken and boring. Only "Therefore" or "But" should stand between scenes.
 
-Как внедрить в промпт: Заставьте LLM-критика взять список сцен или битов главы и принудительно соединить их операторами ПОЭТОМУ или НО.
+How to implement it in a prompt: Force the LLM critic to take the list of scenes or beats of a chapter and forcibly join them with the operators THEREFORE or BUT.
 
-Инструкция для модели: «Попробуй выстроить строгую цепочку причин и следствий между событиями главы. Если событие Б происходит просто после события А, а не является его прямым следствием или препятствием — пометь это место как BROKEN_CAUSALITY (провисание сюжета или рояль в кустах)».
+Instruction for the model: "Try to build a strict chain of causes and effects between the chapter's events. If event B happens simply after event A, and not as its direct consequence or obstacle — mark that spot as BROKEN_CAUSALITY (plot sag or a chekhov's gun)."
 
-3. Разделение критика на 4 узких детектора (Декомпозиция аудита)
-Промпт «найди проблемы в сюжете» слишком абстрактен. Разбейте проверку на независимые специализированные проходы (или параллельные узлы в графе), где каждый агент ищет только одну конкретную аномалию:
+3. Splitting the critic into 4 narrow detectors (Audit decomposition)
+The prompt "find problems in the plot" is too abstract. Split the check into independent specialized passes (or parallel nodes in a graph), where each agent searches for only one specific anomaly:
 
-Аудитор эпистемического состояния (Теория разума / ToM): Проверяет только информационную гигиену. Откуда персонаж X знает факт Y в этой сцене? Присутствовал ли он, когда это обсуждали? Не ведёт ли он себя так, будто читал предыдущую главу от лица другого POV?
+Epistemic state auditor (Theory of Mind / ToM): Checks only information hygiene. Where does character X know fact Y in this scene? Were they present when it was discussed? Do they behave as if they read the previous chapter from another POV's perspective?
 
-Аудитор мотивации и агентности: Проверяет только цели. Какова цель героя в начале сцены? Почему он не уходит просто так? Соответствует ли его решение в конце сцены его характеру, или автор просто заставил его потупить, чтобы сюжет двигался дальше (Idiot Plot)?
+Motivation and agency auditor: Checks only goals. What is the hero's goal at the start of the scene? Why don't they just leave? Does their decision at the end of the scene match their character, or did the author simply make them sulk so the plot could move on (Idiot Plot)?
 
-Физический и темпоральный трекер (Continuity Cop): Считает время, расстояния, деньги, патроны и ранения. Сколько часов прошло между сценой 1 и 2? Куда делся третий стражник из начала драки? Как герой со сломанными рёбрами кувыркается через стол?
+Physical and temporal tracker (Continuity Cop): Counts time, distances, money, bullets and wounds. How many hours passed between scene 1 and 2? Where did the third guard from the start of the fight go? How does the hero with broken ribs tumble over a table?
 
-Детектор сюжетного КПД (Pacing & Stakes): Ищет воду. Изменился ли баланс сил к концу сцены? Если эту сцену полностью вырезать из главы, сломается ли логика следующей сцены? Если нет — сцена мусорная.
+Plot efficiency detector (Pacing & Stakes): Searches for filler. Did the balance of power change by the end of the scene? If this scene were cut entirely from the chapter, would the logic of the next scene break? If not — the scene is junk.
 
-4. Презумпция виновности в промпте (Adversarial Prompting)
-По умолчанию LLM находит 1–2 мелких недочёта и пишет, что в остальном глава отличная. Чтобы сломать это поведение, используйте жёсткий фрейминг с принудительными квотами:
+4. Presumption of guilt in the prompt (Adversarial Prompting)
+By default the LLM finds 1–2 minor flaws and writes that the rest of the chapter is excellent. To break this behavior, use a hard framing with forced quotas:
 
-«Ты — безжалостный сценарный доктор. В этом тексте гарантированно заложены минимум 3 критические логические дыры, 2 нарушения мотивации персонажей и 1 провисание темпа. Твоя задача — найти их все. Похвала и общие слова строго запрещены. Для каждой ошибки укажи цитату, объясни, почему это ломает внутреннюю логику мира, и предложи 2 варианта сюжетного фикса».
+"You are a ruthless script doctor. This text is guaranteed to contain at least 3 critical logic holes, 2 character motivation violations and 1 pacing sag. Your task is to find them all. Praise and general words are strictly forbidden. For each error give a quote, explain why it breaks the world's internal logic, and propose 2 plot fix options."
 
-5. Матрица обещаний и развязок (Chekhov's Gun Ledger)
-Для проверки сюжета на дистанции нескольких глав обычного саммари недостаточно — в саммари теряются мелкие крючки.
-Ведите отдельную JSON-таблицу «Открытых сюжетных линий и ружей» (Plot Threads Ledger):
+5. Promises and resolutions matrix (Chekhov's Gun Ledger)
+To check the plot across a distance of several chapters, an ordinary summary is not enough — small hooks get lost in a summary.
+Keep a separate JSON table of "Open plot threads and guns" (Plot Threads Ledger):
 
-Когда в главе 2 появляется загадочный медальон или неразрешённый спор, агент записывает объект в массив open_threads со статусом active и номером главы.
+When a mysterious locket or an unresolved quarrel appears in chapter 2, the agent records the object in the open_threads array with status active and the chapter number.
 
-При редактировании главы 
-N агент-критик сверяется с этим списком: не забыты ли старые хвосты, не противоречит ли текущая развязка тем намёкам (foreshadowing), которые были даны 5 глав назад.
+When editing chapter N, the critic agent consults this list: are old loose ends forgotten, does the current resolution contradict the foreshadowing given 5 chapters ago.
 
-На каком масштабе сюжет сейчас сыпется сильнее всего: это локальная логика внутри самой главы (нелогичные поступки героев, слабые причины конфликтов в сцене) или глобальная связность между главами (потерянные ружья, поехавший таймлайн, забытые факты)? Можем собрать точечный промпт-аудитор или схему стейта под конкретное узкое место.
+At what scale is the plot collapsing the most right now: local logic inside the chapter itself (illogical hero actions, weak reasons for conflicts in the scene) or global coherence between chapters (lost guns, a deranged timeline, forgotten facts)? We can assemble a targeted prompt-auditor or a state scheme for the specific bottleneck.
 
-а можно это вы три подхода сделать или нет?
+can you make these three approaches instead?
 
-Можно, и это на самом деле оптимальное инженерное решение для продакшена. Пять отдельных узлов создают лишнюю задержку (latency), сжигают токены на пересылку контекста и часто начинают спорить друг с другом по мелочам.
+Yes, and it is actually the optimal engineering solution for production. Five separate nodes create extra latency, burn tokens on forwarding context and often start arguing with each other over trifles.
 
-Схлопнуть их в 3 последовательных этапа (прохода) — идеальный баланс между глубиной проверки и стоимостью API-вызовов. Вся логика группируется вокруг трёх фундаментальных задач: Декомпиляция -> Логический аудит -> План ремонта.
+Collapsing them into 3 sequential stages (passes) — the ideal balance between check depth and API call cost. All the logic groups around three fundamental tasks: Decompile -> Logic audit -> Repair plan.
 
-Вот как выглядит эта трехшаговая архитектура:
+Here is what this three-step architecture looks like:
 
-Подход (Шаг) 1: Декомпилятор (Снятие «прозаического шума» + Трекер состояния)
-Суть: Вместо того чтобы заставлять критиков читать художественный текст, первый агент (можно брать быструю и дешевую модель) превращает главу в сухую техническую спецификацию. Он объединяет Reverse Outlining и Continuity Tracking.
+Approach (Step) 1: Decompiler (Removing "prose noise" + State tracker)
+Essence: Instead of forcing critics to read literary text, the first agent (a fast, cheap model can be used) turns the chapter into a dry technical specification. It combines Reverse Outlining and Continuity Tracking.
 
-Вход: Сырой текст главы 
-N + JSON-слепок состояния на конец главы 
-N−1.
+Input: Raw chapter text N + JSON state snapshot at the end of chapter N−1.
 
-Что делает промпт: Выжимает воду, метафоры и описания природы, оставляя только граф событий и изменений физического мира.
+What the prompt does: Squeezes out the water, metaphors and nature descriptions, leaving only the graph of events and physical world changes.
 
-Выход (JSON):
+Output (JSON):
 
-events_log: хронологический список действий в формате [Актор] -> [Действие] -> [Следствие].
+events_log: chronological list of actions in the format [Actor] -> [Action] -> [Consequence].
 
-epistemic_shifts: кто, какой секрет/факт узнал в этой главе и откуда именно (с цитатой источника).
+epistemic_shifts: who learned which secret/fact in this chapter and from exactly where (with a source quote).
 
-state_diff: изменения инвентаря, локаций, ранений, прошедшего времени и списка «выстреливших» или новых чеховских ружей.
+state_diff: changes in inventory, locations, injuries, elapsed time and the list of "fired" or new chekhov's guns.
 
-Подход (Шаг) 2: Безжалостный Аудитор (Каузальность + Мотивация + Лор)
-Суть: Этот агент вообще не видит исходного художественного текста главы. Он получает только сухой JSON из Шага 1 и базу правил мира. Поскольку перед ним всего 30–50 строк чистой логики, его внимание не размывается на красивый слог, и он бьет точно в сюжетные дыры. Здесь объединяются Тест «Но/Поэтому», Теория разума (ToM) и Adversarial Prompting.
+Approach (Step) 2: Ruthless Auditor (Causality + Motivation + Lore)
+Essence: This agent never sees the chapter's original literary text. It receives only the dry JSON from Step 1 and the world rules base. Since only 30–50 lines of pure logic are in front of it, its attention is not diluted on beautiful style, and it strikes exactly at the plot holes. Here the "But/Therefore" Test, Theory of Mind (ToM) and Adversarial Prompting are combined.
 
-Вход: JSON-лог из Шага 1 + Карточки персонажей + Реестр открытых сюжетных линий (Plot Threads Ledger).
+Input: JSON log from Step 1 + Character cards + Plot Threads Ledger.
 
-Что проверяет промпт (по 3 векторам сразу):
+What the prompt checks (3 vectors at once):
 
-Каузальность и КПД (Тест «Но/Поэтому»): Связаны ли события из events_log жесткой причинно-следственной связью? Если событие Б произошло просто после события А, а не из-за него — фиксируется провисание (BROKEN_CAUSALITY). Если сцена не изменила баланс сил — помечается как «вода» (ZERO_VALUE_SCENE).
+Causality and efficiency ("But/Therefore" Test): Are the events in events_log joined by a hard cause-and-effect link? If event B happened simply after event A, and not because of it — a sag is recorded (BROKEN_CAUSALITY). If a scene did not change the balance of power — it is marked as "filler" (ZERO_VALUE_SCENE).
 
-Информационная гигиена и Мотивация: Сверяет epistemic_shifts с прошлыми главами. Не использует ли герой знания, которых у него нет? Не совершает ли он глупый поступок (Idiot Plot) вразрез со своей карточкой характера только ради того, чтобы сюжет двигался дальше?
+Information hygiene and Motivation: Compares epistemic_shifts with past chapters. Is the hero using knowledge they do not have? Do they commit a foolish act (Idiot Plot) against their character card just to move the plot on?
 
-Физический и темпоральный аудит: Бьется ли state_diff с предыдущим состоянием (например, не исчезли ли ранения, сошлось ли время в пути, не забыты ли старые ружья).
+Physical and temporal audit: Does state_diff match the previous state (for example, did injuries disappear, does travel time add up, are old guns forgotten).
 
-Выход: Жесткий список найденных багов (plot_bugs[]) с уровнем критичности (CRITICAL, WARNING).
+Output: A hard list of found bugs (plot_bugs[]) with a criticality level (CRITICAL, WARNING).
 
-Подход (Шаг) 3: Сценарный доктор (Патчинг + Литературный рерайт)
-Суть: Критиковать легко, но если просто отдать список сюжетных дыр обычному Агенту-Писателю, он попытается «залепить их пластырем» — вставит неуклюжий абзац-оправдание посреди сцены. Поэтому третий шаг работает в режиме точечной хирургии.
+Approach (Step) 3: Script Doctor (Patching + Literary rewrite)
+Essence: Criticizing is easy, but if you just hand a list of plot holes to an ordinary Writer Agent, it will try to "patch them with a band-aid" — inserting a clumsy justification paragraph mid-scene. So the third step works in precision surgery mode.
 
-Вход: Исходный текст главы + Список plot_bugs[] из Шага 2.
+Input: Original chapter text + the plot_bugs[] list from Step 2.
 
-Что делает промпт:
+What the prompt does:
 
-Сначала генерирует сценарный патч (Beat Patch) — короткий план того, какую именно деталь, реплику или микро-мотивацию нужно изменить в сцене, чтобы дыра закрылась органично.
+First generates a Beat Patch — a short plan of exactly which detail, line or micro-motivation needs to change in the scene so the hole closes organically.
 
-Затем переписывает только затронутые абзацы/сцены в исходном тексте, сохраняя авторский стиль (Style Guide), и возвращает уже чистую, сюжетно непробиваемую главу.
+Then rewrites only the affected paragraphs/scenes in the original text, preserving the author's style (Style Guide), and returns an already clean, plot-impenetrable chapter.
 
-Сводная схема пайплайна (3 узла вместо 5)
-Узел пайплайна	Что объединяет	Какую модель ставить	Главный фокус
-1. Экстрактор (Decompiler)	Reverse Outlining + Физический/Инфо трекинг	Быстрая, с низким temperature = 0.1	Перевести художественную прозу в сухой граф фактов и состояний.
-2. Аудитор (Logic Critic)	Тест «Но/Поэтому» + Аудит мотивации + Сверка с лором	Сильная рассуждающая (Reasoning LLM)	Найти противоречия в сухом логе (без чтения самой главы) с презумпцией виновности.
-3. Доктор (Patcher & Editor)	Сюжетный фикс + Финальная склейка текста	Модель с лучшим литературным слогом (temperature = 0.5–0.7)	Вплести логические исправления в ткань текста без потери стиля.
-Такая тройка закрывает 95% сюжетных багов. Главный секрет её работы — изоляция Шага 2 от текста главы: пока критик работает со структурированным JSON-скелетом, а не с прозой, он не слепнет и не поддается очарованию красивых, но бессмысленных фраз.
+Pipeline summary scheme (3 nodes instead of 5)
+Pipeline node	What it combines	Which model to use	Main focus
+1. Extractor (Decompiler)	Reverse Outlining + Physical/Info tracking	Fast, with low temperature = 0.1	Translate literary prose into a dry graph of facts and states.
+2. Auditor (Logic Critic)	"But/Therefore" Test + Motivation audit + Lore cross-check	A strong reasoning model (Reasoning LLM)	Find contradictions in the dry log (without reading the chapter itself) with presumption of guilt.
+3. Doctor (Patcher & Editor)	Plot fix + Final text stitching	The model with the best literary style (temperature = 0.5–0.7)	Weave logical fixes into the fabric of the text without losing style.
+This trio closes 95% of plot bugs. The main secret of how it works is isolating Step 2 from the chapter text: while the critic works with a structured JSON skeleton instead of prose, it does not go blind and does not fall under the spell of beautiful but meaningless phrases.
 
-у меня чатбот редактор с интурментами какк лучше для него
+i have a chatbot editor with instructions, what's best for it
 
-Для чат-бота с инструментами (Tool Calling / Function Calling) не нужно строить жесткий внешний пайплайн из трех разных агентов. Гораздо эффективнее превратить эти 3 этапа в 3 специализированных инструмента (тула), которые ваш основной агент-оркестратор вызывает по очереди.
+For a chatbot with tools (Tool Calling / Function Calling) you do not need to build a rigid external pipeline of three different agents. It is far more effective to turn these 3 stages into 3 specialized tools that your main orchestrator agent calls in turn.
 
-Главный трюк здесь в том, как устроены сами эти инструменты под капотом: если инструмент просто возвращает сырой текст обратно в контекст чат-бота, бот снова «ослепнет». Инструменты должны работать как когнитивные протезы (Cognitive Offloading) — изолировать логику от художественного текста.
+The main trick here is how these tools are built under the hood: if a tool simply returns raw text back into the chatbot's context, the bot will go "blind" again. The tools should work as cognitive prostheses (Cognitive Offloading) — isolating logic from literary text.
 
-Вот идеальная архитектура из 3 инструментов и системного роутера для вашего бота-редактора:
+Here is the ideal architecture of 3 tools and a system router for your editor bot:
 
-1. Три инструмента (Tools Schema)
-Вместо того чтобы пытаться анализировать главу «в уме» (в одном ответе), чат-бот обязан прогнать текст через цепочку вызовов:
+1. Three tools (Tools Schema)
+Instead of trying to analyze the chapter "in its head" (in one answer), the chatbot must run the text through a chain of calls:
 
-Инструмент 1: extract_chapter_skeleton (Декомпилятор)
-Когда бот его вызывает: Первым шагом, когда пользователь присылает главу или просит проверить сюжет.
+Tool 1: extract_chapter_skeleton (Decompiler)
+When the bot calls it: As the first step, when the user sends a chapter or asks to check the plot.
 
-Что происходит внутри тула: Под капотом этот тул делает отдельный быстрый LLM-вызов (с temperature = 0.0 и response_format = json_object), который читает текст главы и выжимает из него сухой JSON-граф, отбрасывая всю воду и описания.
+What happens inside the tool: Under the hood this tool makes a separate fast LLM call (with temperature = 0.0 and response_format = json_object) that reads the chapter text and squeezes a dry JSON graph out of it, discarding all the water and descriptions.
 
-Что возвращает боту в контекст:
+What it returns into the bot's context:
 
 JSON
 {
   "causal_chain": [
-    {"step": 1, "event": "Герой А находит взломанный сейф", "connector_to_next": "ПОЭТОМУ"},
-    {"step": 2, "event": "Герой А бежит в таверну к информатору", "connector_to_next": "И ЗАТЕМ (ВНИМАНИЕ: нет прямой связи)"},
-    {"step": 3, "event": "В таверне начинается пожар", "connector_to_next": "ПОЭТОМУ"}
+    {"step": 1, "event": "Hero A finds a pried-open safe", "connector_to_next": "THEREFORE"},
+    {"step": 2, "event": "Hero A runs to the tavern to the informant", "connector_to_next": "AND THEN (WARNING: no direct link)"},
+    {"step": 3, "event": "A fire breaks out in the tavern", "connector_to_next": "THEREFORE"}
   ],
   "knowledge_acquired": [
-    {"character": "Герой А", "fact": "Код от сейфа знал только дворецкий", "source_in_text": "Не указано (появилось в мыслях героя)"}
+    {"character": "Hero A", "fact": "Only the butler knew the safe code", "source_in_text": "Not stated (appeared in the hero's thoughts)"}
   ],
   "state_changes": {
-    "injuries": ["Герой А: ожог левой руки"],
-    "items_lost": ["Старый ключ"],
-    "time_elapsed": "около 2 часов"
+    "injuries": ["Hero A: burn on the left arm"],
+    "items_lost": ["Old key"],
+    "time_elapsed": "about 2 hours"
   }
 }
-Инструмент 2: verify_lore_and_state (Сверка с базой / RAG)
-Когда бот его вызывает: Сразу после получения JSON-скелета из первого тула.
+Tool 2: verify_lore_and_state (Cross-check with the base / RAG)
+When the bot calls it: Right after receiving the JSON skeleton from the first tool.
 
-Аргументы вызова: characters: list, locations: list, facts_to_check: list (бот берет их из выхода первого тула).
+Call arguments: characters: list, locations: list, facts_to_check: list (the bot takes them from the first tool's output).
 
-Что происходит внутри тула: Запрос в вашу базу данных (JSON-карточки персонажей, граф или векторка по прошлым главам).
+What happens inside the tool: A query to your database (JSON character cards, a graph or a vector index over past chapters).
 
-Что возвращает боту: Только факты, релевантные для проверки именно этих событий (например: «Статус Героя А на конец прошлой главы: сломана правая нога. Отношение к информатору: вражда с Главы 3»).
+What it returns to the bot: Only facts relevant to checking exactly these events (for example: "Hero A's status at the end of the previous chapter: broken right leg. Attitude toward the informant: hostility since Chapter 3").
 
-Инструмент 3: apply_surgical_patch (Точечный хирург)
-Когда бот его вызывает: Только после того, как обсудил найденные сюжетные дыры с пользователем и пользователь выбрал вариант исправления.
+Tool 3: apply_surgical_patch (Precision surgeon)
+When the bot calls it: Only after it discussed the found plot holes with the user and the user chose a fix option.
 
-Аргументы вызова: scene_id, original_paragraph_range, plot_fix_instruction, style_constraints.
+Call arguments: scene_id, original_paragraph_range, plot_fix_instruction, style_constraints.
 
-Зачем это нужно: Если чат-бот начнет переписывать всю главу целиком прямо в окне чата, он сожжет лимит выходных токенов и неизбежно сократит (скомкает) авторский текст. Инструмент берет только нужные 2–3 абзаца, переписывает их с учетом сюжетной правки и возвращает готовый дифф (diff).
+Why this is needed: If the chatbot starts rewriting the whole chapter inside the chat window, it will burn the output token limit and inevitably compress (smoosh) the authored text. The tool takes only the needed 2–3 paragraphs, rewrites them with the plot fix in mind and returns a ready diff.
 
-2. Как привязать бота к этой схеме (Системный промпт роутера)
-Чтобы чат-бот не ленился и не пытался отвечать сразу из головы («Отличная глава, но вот тут пара запятых...»), задайте ему жесткий протокол работы с инструментами в System Prompt:
+2. How to bind the bot to this scheme (Router system prompt)
+So the chatbot does not get lazy and does not try to answer straight from its head ("Great chapter, but a couple of commas here..."), set it a hard working protocol with the tools in the System Prompt:
 
 Markdown
-Ты — ведущий структурный редактор (Developmental Editor) и сценарный доктор. 
-Твоя главная задача — находить логические дыры, нарушения мотивации, рояли в кустах и провисания темпа.
+You are the lead structural editor (Developmental Editor) and script doctor.
+Your main task is to find logic holes, motivation violations, chekhov's guns and pacing sags.
 
-КРИТИЧЕСКОЕ ПРАВИЛО: Тебе ЗАПРЕЩЕНО оценивать сюжет по сырому тексту главы напрямую. Красивый слог обманывает твое внимание.
+CRITICAL RULE: You are FORBIDDEN to judge the plot from the raw chapter text directly. Beautiful style deceives your attention.
 
-При получении текста главы или сцены ты ОБЯЗАН действовать строго по протоколу из 3 шагов:
+On receiving chapter or scene text you MUST act strictly by the 3-step protocol:
 
-ШАГ 1 (Декомпиляция): Вызови инструмент `extract_chapter_skeleton`, чтобы получить сухой логический граф событий, цепочку «Но/Поэтому» и список фактов.
-ШАГ 2 (Аудит и Сверка): Проанализируй полученный JSON. Если в нем фигурируют старые персонажи, артефакты или отсылки к прошлым событиям — вызови `verify_lore_and_state`.
-ШАГ 3 (Вердикт с презумпцией виновности): Сопоставь JSON-скелет с данными лора и выдай пользователю структурный разбор по 3 пунктам:
-  1. Каузальность: где цепочка «ПОЭТОМУ / НО» прерывается на слабое «И ЗАТЕМ» (сцены без конфликта или рояли в кустах).
-  2. Информационная гигиена и Мотивация: где персонажи знают то, чего не могли знать, или действуют вопреки своему характеру ради удобства автора.
-  3. Физический континуитет: несостыковки во времени, локациях, инвентаре и ранениях.
+STEP 1 (Decompile): Call the `extract_chapter_skeleton` tool to get the dry logical graph of events, the "But/Therefore" chain and the fact list.
+STEP 2 (Audit and Cross-check): Analyze the received JSON. If old characters, artifacts or references to past events appear in it — call `verify_lore_and_state`.
+STEP 3 (Verdict with presumption of guilt): Match the JSON skeleton with the lore data and give the user a structural breakdown in 3 points:
+  1. Causality: where the "THEREFORE / BUT" chain breaks into a weak "AND THEN" (scenes without conflict or chekhov's guns).
+  2. Information hygiene and Motivation: where characters know what they could not know, or act against their character for the author's convenience.
+  3. Physical continuity: mismatches in time, locations, inventory and injuries.
 
-НЕ ПЕРЕПИСЫВАЙ текст сразу. Сначала покажи найденные сюжетные баги пользователю и предложи по 2 варианта их сюжетного решения (как изменить причину или следствие). Вызывай `apply_surgical_patch` только после того, как автор утвердит план фикса.
-3. Два архитектурных выбора для реализации
-В зависимости от того, как сейчас устроен бэкенд вашего бота, первый шаг (Декомпиляцию) можно реализовать двумя способами:
+DO NOT REWRITE text immediately. First show the user the found plot bugs and propose 2 options for each plot solution (how to change the cause or the effect). Call `apply_surgical_patch` only after the author approves the fix plan.
+3. Two architectural choices for implementation
+Depending on how your bot's backend is built now, the first step (Decompile) can be implemented two ways:
 
-Вариант реализации	Как работает	Когда выбирать
-Вариант А: Sub-LLM внутри тула (Рекомендуемый)	Вызов extract_chapter_skeleton внутри вашего Python-кода дергает отдельный независимый запрос к быстрой модели, которая видит только главу и возвращает в основной чат чистый JSON.	Когда главы большие (от 2000+ слов). Основной чат-бот вообще не засоряет свой контекст прозой и работает как чистый логический аналитик.
-Вариант Б: Schema-First Tool (Без доп. вызовов API)	У вас нет второй LLM внутри тула. Сам инструмент log_plot_analysis имеет жесткую Pydantic/JSON-схему аргументов (causal_chain, epistemic_errors, continuity_bugs). Чтобы вызвать этот тул, основной бот вынужден сам заполнить эту схему в блоке tool_calls.	Когда нужно сэкономить на дополнительных запросах к API и заставить саму модель структурированно «подумать» через заполнение аргументов функции перед ответом пользователю.
-Если сделаете Вариант А для выжимки скелета и запретите боту-редактору сразу переписывать текст без согласования сюжетного патча с автором — качество правок вырастет кратно: бот перестанет быть «услужливым корректором» и начнет работать как настоящий главный редактор.
+Implementation option	How it works	When to choose it
+Option A: Sub-LLM inside the tool (Recommended)	The extract_chapter_skeleton call inside your Python code makes a separate independent request to a fast model that sees only the chapter and returns clean JSON to the main chat.	When chapters are large (2000+ words). The main chatbot does not pollute its context with prose at all and works as a pure logic analyst.
+Option B: Schema-First Tool (Without extra API calls)	You have no second LLM inside the tool. The log_plot_analysis tool itself has a hard Pydantic/JSON argument schema (causal_chain, epistemic_errors, continuity_bugs). To call this tool, the main bot is forced to fill this schema itself in the tool_calls block.	When you need to save on extra API requests and force the model to "think" structurally by filling the function arguments before answering the user.
+If you do Option A for squeezing the skeleton and forbid the editor bot from rewriting text immediately without approving the plot patch with the author — the quality of edits will grow manyfold: the bot will stop being a "servile proofreader" and will start working like a real editor-in-chief.
 
-по главам лучше да?
+per chapters is better, right?
 
-Для поиска сюжетных дыр (аудита) — однозначно да, лучше всего идти по главам. А вот для переписывания текста (патчинга) главу нужно дробить еще мельче — до отдельных сцен или абзацев.
+For hunting plot holes (audit) — definitely yes, going chapter by chapter is best. But for rewriting text (patching) the chapter needs to be split even finer — down to individual scenes or paragraphs.
 
-Разделение масштабов работает по трем объективным причинам (и драматургическим, и техническим):
+The separation of scales works for three objective reasons (both dramaturgical and technical):
 
-1. Почему нельзя крупнее (сразу по 5–10 глав или всю книгу)?
-Эффект «Lost in the Middle»: Если загрузить в контекст сразу полкниги, внимание модели размажется. Она отловит только глобальные несостыковки («в 1-й главе герой был блондином, а в 10-й стал брюнетом»), но гарантированно пропустит локальные поломки логики внутри конкретных диалогов или драк.
+1. Why not larger (5–10 chapters at once or the whole book)?
+The "Lost in the Middle" effect: If you load half a book into context at once, the model's attention smears. It will catch only the global mismatches ("in chapter 1 the hero was a blonde, in chapter 10 he became a brunette") but will guaranteedly miss local logic breaks inside specific dialogues or fights.
 
-Схлопывание графа при декомпиляции: Если попросить инструмент extract_chapter_skeleton сжать сразу 5 глав в JSON, он начнет обобщать и выбрасывать мелкие детали (кто кому подмигнул, кто куда спрятал ключ). А именно в этих деталях обычно и прячутся сюжетные дыры и чеховские ружья.
+Graph collapse during decompilation: If you ask the extract_chapter_skeleton tool to compress 5 chapters into JSON at once, it will start generalizing and dropping small details (who winked at whom, where someone hid the key). And it is exactly in these details that plot holes and chekhov's guns usually hide.
 
-2. Почему для аудита не стоит мельчить (по одной короткой сцене или абзацу)?
-Глава — это минимальная замкнутая арка: У хорошей главы всегда есть своя завязка, микро-кульминация и сдвиг состояния к финалу. Если дать боту на проверку только одну изолированную сцену (например, просто разговор в таверне на 500 слов), бот не поймет, зачем эта сцена вообще нужна, куда она двигает сюжет и почему герой так странно себя ведет (ведь причина его поведения осталась в предыдущей сцене этой же главы).
+2. Why not finer for the audit (one short scene or paragraph)?
+A chapter is a minimal closed arc: A good chapter always has its own setup, micro-climax and a state shift by the end. If you give the bot only one isolated scene to check (for example, just a 500-word tavern conversation), the bot will not understand why the scene exists at all, where it moves the plot and why the hero behaves so strangely (because the reason for the behavior stayed in the previous scene of the same chapter).
 
-Оптимальный размер контекста: Стандартная глава — это 2 500 – 4 500 слов (около 4–7 тыс. токенов). Это идеальный объем для одного вызова экстрактора: модель удерживает в «оперативной памяти» все детали на 100%, ничего не теряя и не галлюцинируя.
+Optimal context size: A standard chapter is 2,500–4,500 words (about 4–7k tokens). This is the ideal volume for one extractor call: the model holds all details in "working memory" at 100%, losing nothing and hallucinating nothing.
 
-Золотая формула гранулярности для вашего чат-бота
-Чтобы бот и видел всю картину, и не ломал текст при правках, разделите работу по трем уровням масштаба:
+The golden formula of granularity for your chatbot
+So the bot both sees the whole picture and does not break the text during edits, divide the work into three scale levels:
 
-Этап работы в боте	Идеальная единица (масштаб)	Почему именно так
-1. Аудит и поиск дыр (extract_chapter_skeleton)	1 Глава целиком (3–6 сцен за раз)	Позволяет проверить сцепку сцен между собой (тест «Но/Поэтому» работает именно между сценами внутри главы) и оценить общий темп.
-2. Сверка глобальных линий (verify_lore_and_state)	Слепки прошлых глав (JSON) + текущая глава	Текст прошлых глав боту не нужен — он сверяет скелет текущей главы с легкой базой знаний по всей книге.
-3. Внесение правок (apply_surgical_patch)	1 Сцена или 2–4 абзаца (до 500–800 слов)	LLM ненавидят выводить длинные тексты. Если заставить бота переписать всю главу на 4000 слов, он неизбежно сократит её в два раза и «высушит» авторский стиль.
-Единственное исключение: когда нужен прогон по 3–5 главам сразу?
-Поглавный режим слеп только к одной проблеме — глобальному темпу (Pacing) на длинной дистанции. Бывает так, что глава 4 сама по себе логична, глава 5 логична, и глава 6 логична — но во всех трех главах подряд герои просто сидят в разных комнатах и разговаривают, и сюжет книги в целом стоит на месте.
+Work stage in the bot	Ideal unit (scale)	Why exactly this way
+1. Audit and hole hunting (extract_chapter_skeleton)	1 whole chapter (3–6 scenes at a time)	Allows checking the interlocking of scenes with each other (the "But/Therefore" test works precisely between scenes inside a chapter) and assessing overall pace.
+2. Global line cross-check (verify_lore_and_state)	Snapshots of past chapters (JSON) + current chapter	The bot does not need the past chapters' text — it cross-checks the current chapter's skeleton against a light knowledge base of the whole book.
+3. Applying edits (apply_surgical_patch)	1 scene or 2–4 paragraphs (up to 500–800 words)	LLMs hate outputting long texts. If you force the bot to rewrite a whole 4000-word chapter, it will inevitably halve it and "dry out" the authored style.
+The single exception: when do you need a run over 3–5 chapters at once?
+The per-chapter mode is blind to only one problem — global Pacing over a long distance. It happens that chapter 4 is logical on its own, chapter 5 is logical, and chapter 6 is logical — but in all three chapters in a row the heroes just sit in different rooms talking, and the book's plot stands still overall.
 
-Как это решается в том же боте:
-Раз в 4–5 глав (или в конце акта) бот не читает сырой текст, а берет уже готовые JSON-скелеты последних 5 глав (которые ваш первый тул сгенерировал ранее и сохранил в базу) и складывает их в один промпт. На пяти сухих JSON-скелетах (это всего пара тысяч токенов) бот за секунду увидит: «Слушай, у тебя три главы подряд нет физического экшена, а линия с предателем заморожена с 3-й главы».
+How this is solved in the same bot:
+Once every 4–5 chapters (or at the end of an act) the bot does not read raw text but takes the already finished JSON skeletons of the last 5 chapters (which your first tool generated earlier and saved to the base) and stacks them into one prompt. On five dry JSON skeletons (just a couple thousand tokens) the bot will see in a second: "Hey, you have three chapters in a row with no physical action, and the traitor line has been frozen since chapter 3."
 
-Какой примерно средний объем одной главы у вас сейчас получается (в словах или знаках), и разбит ли текст внутри главы на явные сцены (например, через *** или ###)? Это важно, чтобы понять, нужно ли учить первый инструмент самому резать главу на сцены по смыслу.
+What is the approximate average size of one chapter for you right now (in words or characters), and is the text inside the chapter split into explicit scenes (for example, via *** or ###)? This matters to understand whether the first tool needs to be taught to cut the chapter into scenes by meaning itself.
 
-какие инструмекнты нужны
+what tools are needed
 
-Для полноценного чат-бота редактора, который умеет и глубоко копать сюжет по одной главе, и видеть провисания на дистанции книги, и аккуратно править текст, оптимальный тулкит состоит из 5 специализированных инструментов (Tools).
+For a full-fledged editor chatbot that can both dig deep into the plot per chapter, see sags over the book distance, and edit the text carefully, the optimal toolkit consists of 5 specialized tools.
 
-Их можно разделить на три группы: Декомпиляция, Память (Стейт) и Хирургия текста.
+They can be divided into three groups: Decompile, Memory (State) and Text surgery.
 
-Вот готовая спецификация инструментов с входными параметрами (Pydantic/JSON-схема) и логикой работы:
+Here is a ready tool specification with input parameters (Pydantic/JSON schema) and working logic:
 
-Группа 1: Декомпиляция и логический рентген
-1. decompile_chapter_to_graph (Главный инструмент аудита)
-Превращает сырой текст главы в сухой структурированный слепок событий, убирая «прозаический шум».
+Group 1: Decompile and logical x-ray
+1. decompile_chapter_to_graph (Main audit tool)
+Turns the raw chapter text into a dry structured event snapshot, removing "prose noise".
 
-Когда вызывается: Как только пользователь загружает или выбирает главу для редактуры.
+When it is called: As soon as the user uploads or selects a chapter for editing.
 
-Входные аргументы (parameters):
+Input arguments (parameters):
 
-chapter_number (int): Номер главы.
+chapter_number (int): Chapter number.
 
-raw_text (string): Полный текст главы (или ID документа в базе, чтобы бот сам не гонял весь текст через аргументы).
+raw_text (string): Full chapter text (or a document ID in the base, so the bot does not push the whole text through arguments itself).
 
-pov_character (string): Имя персонажа, от лица которого ведется повествование в этой главе (нужно для жесткого контроля всеведения).
+pov_character (string): The name of the character whose POV the chapter is told from (needed for hard control of omniscience).
 
-Что делает под капотом: Вызывает быструю модель с temperature=0.0 и Structured Outputs, которая разбивает главу на сцены (даже если нет разделителей ***) и строит цепочку событий.
+What happens under the hood: Calls a fast model with temperature=0.0 and Structured Outputs that splits the chapter into scenes (even without *** separators) and builds the event chain.
 
-Что возвращает боту (JSON):
+What it returns to the bot (JSON):
 
-scenes[]: список сцен с указанием локации, участников, стартового и финального эмоционального заряда (+ или -, чтобы видеть, не топчется ли сцена на месте).
+scenes[]: list of scenes with location, participants, and the start and final emotional charge (+ or −, to see whether the scene spins in place).
 
-causal_links[]: пары событий со связкой THEREFORE (поэтому), BUT (но) или AND_THEN (тревожный маркер: слабая связь / рояль в кустах).
+causal_links[]: pairs of events with the connector THEREFORE, BUT or AND_THEN (a warning marker: weak link / chekhov's gun).
 
-epistemic_events[]: какие новые факты узнал POV-персонаж и их точный источник в тексте.
+epistemic_events[]: which new facts the POV character learned and their exact source in the text.
 
-physical_ledger: ранения, потраченные ресурсы, полученные предметы, прошедшее время.
+physical_ledger: injuries, spent resources, received items, elapsed time.
 
-Группа 2: Работа с памятью и глобальным сюжетом
-2. check_world_and_character_state (Детектор противоречий и амнезии)
-Не дает герою со сломанной ногой бегать в следующей главе, а врагам — внезапно общаться как друзьям.
+Group 2: Working with memory and the global plot
+2. check_world_and_character_state (Contradiction and amnesia detector)
+Does not let a hero with a broken leg run in the next chapter, nor enemies suddenly communicate like friends.
 
-Когда вызывается: Автоматически сразу после decompile_chapter_to_graph. Бот берет сущности из полученного скелета и проверяет их по базе.
+When it is called: Automatically right after decompile_chapter_to_graph. The bot takes entities from the received skeleton and checks them against the base.
 
-Входные аргументы (parameters):
+Input arguments (parameters):
 
-up_to_chapter (int): Проверять состояние строго на момент до начала текущей главы (чтобы не подсматривать в будущее, если редактируется середина книги).
+up_to_chapter (int): Check the state strictly as of the moment before the current chapter starts (so as not to peek into the future when the middle of the book is being edited).
 
-character_names (list[str]): Список персонажей из текущей главы.
+character_names (list[str]): List of characters from the current chapter.
 
-locations_and_items (list[str]): Задействованные локации и ключевые предметы.
+locations_and_items (list[str]): Locations and key items involved.
 
-Что возвращает боту (JSON): Актуальные карточки состояния на конец главы 
-N−1: физический статус героев, их инвентарь, что они знают друг о друге, и список «заряженных чеховских ружей» (open_plot_threads), которые висят в воздухе.
+What it returns to the bot (JSON): Current state cards at the end of chapter N−1: the heroes' physical status, their inventory, what they know about each other, and the list of "loaded chekhov's guns" (open_plot_threads) hanging in the air.
 
-3. get_multi_chapter_pacing (Макро-радар на 3–5 глав)
-Решает проблему, когда каждая глава в отдельности нормальная, но 4 главы подряд ничего не происходит.
+3. get_multi_chapter_pacing (Macro radar over 3–5 chapters)
+Solves the problem when each chapter on its own is fine, but 4 chapters in a row nothing happens.
 
-Когда вызывается: Когда пользователь спрашивает «Не провисает ли у меня середина книги?» или автоматически каждые 4–5 глав.
+When it is called: When the user asks "Is the middle of my book sagging?" or automatically every 4–5 chapters.
 
-Входные аргументы (parameters):
+Input arguments (parameters):
 
-start_chapter (int), end_chapter (int): Диапазон глав (например, с 4 по 8).
+start_chapter (int), end_chapter (int): Chapter range (for example, 4 to 8).
 
-Что делает под капотом: Достает из базы уже сохраненные ранее JSON-скелеты этих глав (без чтения самого текста!).
+What happens under the hood: Takes from the base the previously saved JSON skeletons of these chapters (without reading the text itself!).
 
-Что возвращает боту: Таблицу динамики по главам: сколько было экшен-сцен vs разговоров, какие сюжетные линии двигались, а какие были забыты на N глав.
+What it returns to the bot: A per-chapter dynamics table: how many action scenes vs conversations there were, which plot lines moved, and which were forgotten for N chapters.
 
-Группа 3: Хирургия текста и сохранение правок
-4. apply_scene_patch (Точечный рерайтер)
-Не дает чат-боту переписывать главу целиком в окне чата (чтобы не терять объем и авторский стиль).
+Group 3: Text surgery and saving edits
+4. apply_scene_patch (Precision rewriter)
+Does not let the chatbot rewrite the whole chapter in the chat window (so as not to lose volume and authorial style).
 
-Когда вызывается: Только после того, как бот указал автору на сюжетную дыру, предложил варианты решения, и автор сказал: «Давай вариант 2, перепиши этот кусок».
+When it is called: Only after the bot pointed out a plot hole to the author, proposed solution options, and the author said: "Let's do option 2, rewrite this piece".
 
-Входные аргументы (parameters):
+Input arguments (parameters):
 
-chapter_number (int), scene_index (int): Где правим.
+chapter_number (int), scene_index (int): Where we edit.
 
-target_anchor_quote (string): Первые и последние 5–7 слов куска текста, который нужно заменить (чтобы код точно нашел фрагмент).
+target_anchor_quote (string): The first and last 5–7 words of the text piece to replace (so the code finds the fragment exactly).
 
-plot_fix_specification (string): Четкое ТЗ на исправление логики (например: «Покажи, что герой заметил взломанный замок ДО того, как вошел в комнату, поэтому достал оружие заранее»).
+plot_fix_specification (string): A clear spec for fixing the logic (for example: "Show that the hero noticed the pried lock BEFORE entering the room, so they drew the weapon in advance").
 
-preserve_style_notes (string): Напоминание о голосе персонажа и ритме сцены.
+preserve_style_notes (string): A reminder of the character's voice and the scene's rhythm.
 
-Что возвращает боту: Сгенерированный патч (только измененные 2–4 абзаца) в формате Было -> Стало для подтверждения пользователем.
+What it returns to the bot: The generated patch (only the changed 2–4 paragraphs) in Before -> After format for user confirmation.
 
-5. commit_chapter_state (Фиксация изменений в базу)
-Обновляет память книги после того, как глава полностью отредактирована и утверждена.
+5. commit_chapter_state (Recording changes to the base)
+Updates the book's memory after the chapter is fully edited and approved.
 
-Когда вызывается: В самом конце работы над главой по команде пользователя («Глава готова, сохраняй»).
+When it is called: At the very end of the work on the chapter, on the user's command ("Chapter is ready, save").
 
-Входные аргументы (parameters):
+Input arguments (parameters):
 
 chapter_number (int)
 
-character_updates (list[dict]): Что изменилось у героев (новые травмы, знания, смена локации, сдвиг отношений).
+character_updates (list[dict]): What changed for the heroes (new injuries, knowledge, location change, relationship shift).
 
-new_or_resolved_threads (list[dict]): Какие новые загадки/обещания появились в главе, а какие старые ружья выстрелили (переводятся в статус resolved).
+new_or_resolved_threads (list[dict]): Which new mysteries/promises appeared in the chapter, and which old guns fired (moved to resolved status).
 
-Что делает под капотом: Записывает обновленный JSON-слепок состояния для главы 
-N, чтобы при проверке главы 
-N+1 инструмент №2 отдавал уже свежие данные.
+What happens under the hood: Writes the updated JSON state snapshot for chapter N, so that when checking chapter N+1 tool №2 already returns fresh data.
 
-Как это выглядит в реальном диалоге (Workflow вызовов)
-Шаг	Действие пользователя / Бота	Какой инструмент вызывается
-1	Юзер: «Вот глава 6, посмотри, что не так с сюжетом».	Бот молча вызывает decompile_chapter_to_graph(chapter=6)
-2	Бот видит в JSON-скелете героев Сириуса и Тирона и локацию Архив.	Бот сразу вызывает check_world_and_character_state(up_to_chapter=5, characters=["Сириус", "Тирон"])
-3	Бот выдает разбор в чат: «Нашел 2 сюжетные дыры: 1) Между сценой 1 и 2 связь "И затем" — Сириус идет в Архив случайно, нет причины. 2) В главе 4 у Тирона отобрали пропуск, как он открыл дверь в сцене 3? Вот по два варианта, как это починить...»	Инструменты не вызываются, идет обсуждение с автором в чате.
-4	Юзер: «Точно, про пропуск забыл! Давай сделаем, что он подкупил дежурного писца. Перепиши этот момент в 3-й сцене».	Бот вызывает apply_scene_patch(...) и показывает готовый абзац.
-5	Юзер: «Супер, принимаем главу, идем дальше».	Бот вызывает commit_chapter_state(chapter=6, ...) и готов к главе 7.
-Если вы храните текст книги в базе или локальных файлах (например, в Markdown по главам), имеет смысл передавать в инструменты не сам текст raw_text, а только chapter_id — тогда ваш бэкенд сам подтянет текст из файла внутри функции. Это сэкономит вам половину токенов контекстного окна самого чат-бота и ускорит ответы в 2–3 раза.
-
-
-
-
-
-Gemini es una IA y puede cometer errores, incluso sobre personas. Tu privacidad y Gemini
+How it looks in a real dialogue (Workflow of calls)
+Step	User / Bot action	Which tool is called
+1	User: "Here is chapter 6, look what's wrong with the plot."	The bot silently calls decompile_chapter_to_graph(chapter=6)
+2	The bot sees in the JSON skeleton the heroes Sirius and Tyrone and the location Archive.	The bot immediately calls check_world_and_character_state(up_to_chapter=5, characters=["Sirius", "Tyrone"])
+3	The bot gives the breakdown in chat: "Found 2 plot holes: 1) Between scene 1 and 2 the connector is 'AND THEN' — Sirius goes to the Archive by chance, no reason. 2) In chapter 4 Tyrone had his badge taken, how did he open the door in scene 3? Here are two options for each fix..."	No tools are called; the discussion with the author proceeds in chat.
+4	User: "Right, I forgot about the badge! Let's make it so he bribed the duty scribe. Rewrite that moment in scene 3."	The bot calls apply_scene_patch(...) and shows the finished paragraph.
+5	User: "Great, we accept the chapter, let's move on."	The bot calls commit_chapter_state(chapter=6, ...) and is ready for chapter 7.
+If you store the book text in a base or local files (for example, Markdown per chapter), it makes sense to pass not the raw_text itself but only a chapter_id to the tools — then your backend pulls the text from the file inside the function itself. This will save you half the tokens of the chatbot's own context window and speed up answers 2–3 times.

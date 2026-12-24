@@ -1,426 +1,426 @@
-# Bestbook: план интеграции авторского ремесла в движок
+# Bestbook: plan for integrating authorial craft into the engine
 
-Статус: реализация идёт. Подключённые механизмы и незавершённая проверка реальным текстом перечислены в `BESTBOOK_ENGINE_PROGRESS.md`; этот план остаётся полным объёмом задачи.
+Status: implementation in progress. The connected mechanisms and the unfinished real-text verification are listed in `BESTBOOK_ENGINE_PROGRESS.md`; this plan remains the full scope of the task.
 
-Основа: `bestbook.md`, прежде всего разделы 0–4, 5.3, 6–8 и 10–13. Нумерация 1–16 соответствует шестнадцати пробелам из последнего разбора.
+Basis: `bestbook.md`, primarily sections 0–4, 5.3, 6–8 and 10–13. The numbering 1–16 corresponds to the sixteen gaps from the latest review.
 
-Этот документ описывает целевое устройство движка и порядок внедрения. Наличие здесь названия модуля не означает, что соответствующий пункт уже завершён. Фактическое состояние ведётся отдельно в [BESTBOOK_ENGINE_PROGRESS.md](BESTBOOK_ENGINE_PROGRESS.md).
+This document describes the target design of the engine and the order of adoption. A module named here does not mean the corresponding item is already complete. The actual state is tracked separately in [BESTBOOK_ENGINE_PROGRESS.md](BESTBOOK_ENGINE_PROGRESS.md).
 
-Читать план в таком порядке: §2 — полный процесс, §4 — все 16 механизмов, §6 — очередь внедрения, §10 — передача решений между механизмами. Руководство остаётся источником принципов; рабочая система состоит из операций, состояния и заданий на конкретную сцену.
+Read the plan in this order: §2 — the full process, §4 — all 16 mechanisms, §6 — the adoption queue, §10 — how decisions pass between mechanisms. The guide remains the source of principles; the working system consists of operations, state, and directives for the specific scene.
 
-## 1. Цель и границы
+## 1. Goal and boundaries
 
-Движок должен последовательно **придумывать, строить, писать и перерабатывать историю** по принципам руководства. Результат внедрения — новые авторские действия и связанные данные, которые определяют следующую сцену, а не дополнительные списки замечаний к уже готовой книге.
+The engine must sequentially **invent, build, write and rework the story** following the guide's principles. The deliverable of the implementation is new authorial actions and related data that determine the next scene, not additional lists of remarks on an already finished book.
 
-Принцип работы: каждое решение становится входом следующего шага. Если герой теряет союзника, следующая сцена строится с учётом этой потери; если подготовлена улика, движок знает, где читатель её увидит и когда изменится её смысл.
+Working principle: every decision becomes the input of the next step. If the hero loses an ally, the next scene is built accounting for that loss; if a clue is prepared, the engine knows where the reader will see it and when its meaning will change.
 
-Ограничения:
+Constraints:
 
-- Не отправлять руководство целиком или обрезанным большим блоком в запросы. Из него выводятся короткие правила для конкретных операций.
-- Сохранить действующие сохранения, продолжение, изоляцию писателя, экспорт, наблюдателя, прежний Dual Review и новые редакторские возможности.
-- Менять внутренности соответствующих этапов, сохраняя полезные механизмы. Не создавать два конкурирующих источника истины.
-- Работать автоматически, без human approval между этапами.
-- Сохранять заданную пользователем завязку, обязательные события, жанр, объём, число глав и явно заданный финал. Авторская свобода действует внутри этого договора.
-- Различать обязательные требования пользователя и творческие решения модели. Вторые можно пересматривать с сохранением истории изменений.
-- Не превращать все книги в триллеры, положительные арки или одинаковую трёхактную формулу. Механика выбирается под историю.
-- Признать границу автоматизации: код управляет зависимостями и доступом к данным; смысловые авторские решения делает модель. Это не обещание гарантированного бестселлера.
+- Do not send the whole guide, or a truncated large block of it, into prompts. Short rules derived for specific operations come out of it.
+- Preserve the existing saves, continuation, writer isolation, export, observer, the former Dual Review and the new editorial capabilities.
+- Change the internals of the relevant stages while keeping useful mechanisms. Do not create two competing sources of truth.
+- Run automatically, without human approval between stages.
+- Preserve the user-set premise, mandatory events, genre, length, chapter count and explicitly set ending. Authorial freedom acts within this contract.
+- Distinguish mandatory user requirements from the model's creative decisions. The latter can be revisited while preserving change history.
+- Do not turn every book into a thriller, a positive arc, or an identical three-act formula. The mechanics are chosen for the story.
+- Acknowledge the boundary of automation: code manages dependencies and data access; the model makes the semantic authorial decisions. This is not a promise of a guaranteed bestseller.
 
-## 2. Целевая последовательность работы
+## 2. Target working sequence
 
 ```text
-Договор книги
-  → Выбор формы и рабочего метода
-  → Логлайн → краткий синопсис → устройство истории
-  → Реальные события + герой + противодействующая сила
-  → Развязка и опорные повороты
-  → Обещания + подсказки + раскрытия + эмоциональное движение
-  → Причинная сеть сцен
-  → Пакет исполнения текущей сцены
-  → Черновое написание → фиксация реально произошедшего
-  → Обновление состояния → подготовка следующей сцены
-  → Завершённый черновик
-  → Перестройка книги целиком
-  → Работа с прозой → copyedit → корректура
-  → Существующие итоговые аудиты и читательские проходы
+Book contract
+  → Form and working method choice
+  → Logline → short synopsis → story construction
+  → Real events + hero + opposing force
+  → Resolution and pivot points
+  → Promises + setups + revelations + emotional movement
+  → Causal scene network
+  → Execution packet for the current scene
+  → Draft writing → recording what actually happened
+  → State update → preparation of the next scene
+  → Finished draft
+  → Whole-book reconstruction
+  → Prose work → copyedit → proofreading
+  → Existing final audits and reader passes
 ```
 
-Читательская модель наблюдает за уже написанным текстом. Авторская модель получает её реакцию, решает, как изменить дальнейшую подачу, и передаёт писателю только безопасное задание текущей сцены. Наблюдатель фиксирует события; литературная полировка не прерывает создание каждой черновой сцены.
+The reader model observes already written text. The authorial model receives its reaction, decides how to change the further delivery, and passes to the writer only the safe directive for the current scene. The observer records events; literary polishing does not interrupt the creation of each draft scene.
 
-## 3. Общий фундамент данных
+## 3. Common data foundation
 
-Ввести версионированное состояние ремесленного движка, отдельное от текущего `AuthorDraft.version`. На первом этапе использовать существующие `DeskState.files`, `ProjectStore` и экспорт проекта; не внедрять новую базу данных без необходимости.
+Introduce a versioned craft-engine state, separate from the current `AuthorDraft.version`. In the first phase use the existing `DeskState.files`, `ProjectStore` and project export; do not introduce a new database without need.
 
-Основные артефакты:
+Main artifacts:
 
-| Артефакт | Содержание и назначение |
+| Artifact | Content and purpose |
 | --- | --- |
-| `book-contract.json` | Обязательные требования, допустимые решения автора, жанровое обещание, ограничения объёма и финала |
-| `form-plan.json` | Структура, рабочий метод, POV, временные линии, политика глав и сцен |
-| `concept.json` | Логлайн, краткий синопсис, центральный конфликт и тематический вопрос |
-| `story-truth.json` | Реальная последовательность событий, причины, действия участников, доступ и следы |
-| `character-engines.json` | Цели, убеждения, тактики, ошибки, цены решений, голоса и способы восприятия |
-| `opposition-plan.json` | Собственная линия действий антагониста или иной противодействующей силы |
-| `beat-plan.json` | Опорные события, изменения стратегии, кульминационный выбор, итоговое состояние |
-| `promises.json` | Обещания, шаги продвижения, расплата, связи между масштабами |
-| `setups-payoffs.json` | Подготовки, напоминания, ложные трактовки, применение и переосмысление |
-| `revelation-plan.json` | Что знает каждый персонаж и читатель, что предполагает, когда и каким способом узнаёт |
-| `pacing-plan.json` | Эмоциональные контрасты, действие/реакция, дистанция, сжатие времени, бюджеты слов |
-| `scene-graph.json` | Причинные связи, входные условия и последствия каждой сцены |
-| `enacted-state.json` | Только реально показанные события, знания, ресурсы и отношения со ссылками на текст |
-| `revision-plan.json` | Единый план структурного изменения книги и область зависимых правок |
-| `engine-state.json` | Версия движка, текущая фаза, завершённые операции, ревизии и зависимости |
+| `book-contract.json` | Mandatory requirements, permitted authorial decisions, genre promise, length and ending constraints |
+| `form-plan.json` | Structure, working method, POV, time lines, chapter and scene policy |
+| `concept.json` | Logline, short synopsis, central conflict and thematic question |
+| `story-truth.json` | The real sequence of events, causes, actor actions, access and traces |
+| `character-engines.json` | Goals, beliefs, tactics, mistakes, decision prices, voices and perception modes |
+| `opposition-plan.json` | The antagonist's or other opposing force's own line of action |
+| `beat-plan.json` | Pivot events, strategy changes, climactic choice, final state |
+| `promises.json` | Promises, progress steps, payoff, links between scales |
+| `setups-payoffs.json` | Setups, reminders, false interpretations, application and rethinking |
+| `revelation-plan.json` | What each character and the reader knows, what they assume, when and how they learn |
+| `pacing-plan.json` | Emotional contrasts, action/reaction, distance, time compression, word budgets |
+| `scene-graph.json` | Causal links, entry conditions and consequences of each scene |
+| `enacted-state.json` | Only actually shown events, knowledge, resources and relationships, with text references |
+| `revision-plan.json` | A single structural change plan for the book and the scope of dependent edits |
+| `engine-state.json` | Engine version, current phase, completed operations, revisions and dependencies |
 
-У персонажей, событий, сцен, обещаний и подсказок — устойчивые ID. Номер главы и порядок сцены хранятся отдельно от ID, чтобы сцену можно было переместить.
+Characters, events, scenes, promises and setups have stable IDs. Chapter number and scene order are stored separately from IDs so a scene can be moved.
 
-Каждая операция сохраняет: входные ревизии, результат, статус `pending/running/committed/failed` и область влияния. Продолжение повторяет только незавершённую или устаревшую операцию. Изменение исходного решения помечает зависимые задания устаревшими, но не удаляет написанную прозу.
+Each operation saves: input revisions, result, status `pending/running/committed/failed` and scope of influence. Continuation repeats only the incomplete or outdated operation. Changing a source decision marks dependent directives stale but does not delete written prose.
 
-Планируемое событие никогда автоматически не становится свершившимся. Гипотеза читателя никогда автоматически не становится фактом мира.
+A planned event never automatically becomes a fait accompli. A reader's hypothesis never automatically becomes a world fact.
 
-## 4. Интеграция шестнадцати принципов
+## 4. Integration of the sixteen principles
 
-### 1. Постепенное выращивание замысла
+### 1. Gradual growth of the concept
 
-**Основа:** §6.1–6.4, §13.
+**Basis:** §6.1–6.4, §13.
 
-Разделить нынешнюю единственную генерацию досье на операции:
+Split the current single dossier generation into operations:
 
-1. Выделить из запроса договор книги.
-2. Сформулировать логлайн: герой, нарушение равновесия, цель, ставка.
-3. Развернуть его в краткий синопсис с исходом центрального конфликта.
-4. Разработать действующих лиц и устройство событий.
-5. Построить опорные повороты и только затем сцены.
+1. Extract the book contract from the request.
+2. Formulate the logline: hero, disturbance of equilibrium, goal, stake.
+3. Expand it into a short synopsis with the outcome of the central conflict.
+4. Develop the acting characters and the construction of events.
+5. Build the pivot points and only then the scenes.
 
-Несколько альтернатив генерировать только при конкретной нерешённой развилке, например выборе механизма преступления. Выбор и его последствия сохранять. Не размножать варианты ради количества.
+Generate several alternatives only for a specific unresolved fork, for example the choice of the crime mechanism. Save the choice and its consequences. Do not multiply variants for quantity.
 
-**Интеграция:** новый `craft/planning.ts`; `runCraftBook` вызывает последовательность операций вместо одного монолитного запроса. `dossier.md` остаётся читаемым представлением принятых решений.
+**Integration:** new `craft/planning.ts`; `runCraftBook` calls the operation sequence instead of one monolithic request. `dossier.md` remains a readable representation of the accepted decisions.
 
-**Изменение поведения:** карточки рождаются из разработанного синопсиса, а не из приблизительного набора психологических и сюжетных пожеланий.
+**Behavior change:** cards are born from a developed synopsis, not from an approximate set of psychological and plot wishes.
 
-### 2. Реальная причинная конструкция истории
+### 2. Real causal construction of the story
 
-**Основа:** §3.3, §6.3, §6.4; для загадок также §2.2.
+**Basis:** §3.3, §6.3, §6.4; for mysteries also §2.2.
 
-Сначала построить реальную цепочку: действующее лицо → намерение → действие → условия осуществимости → результат → следы. Для важных действий указать время, место, доступ, ресурсы и источник знания.
+Build the real chain first: actor → intention → action → feasibility conditions → result → traces. For important actions specify time, place, access, resources and knowledge source.
 
-Для детектива вести две связанные линии: произошедшее преступление и последовательность его раскрытия. Улика ссылается на реальное событие, а вывод героя — на доступные ему улики. В других жанрах этот механизм описывает соответствующий конфликт, без навязывания преступления.
+For a detective story keep two linked lines: the crime that happened and the sequence of its disclosure. A clue references a real event; the hero's conclusion references the clues available to them. In other genres this mechanism describes the corresponding conflict, without imposing a crime.
 
-Неопределённость, намеренно оставленная читателю, отделяется от нерешённого автором механизма. Если история обещает объяснение, авторская версия должна существовать до построения раскрытия.
+Uncertainty deliberately left to the reader is separated from a mechanism the author has not resolved. If the story promises an explanation, the authorial version must exist before the disclosure is built.
 
-**Интеграция:** `craft/storyWorld.ts`, артефакт `story-truth.json`; `projection.ts` получает события как основания сцен.
+**Integration:** `craft/storyWorld.ts`, artifact `story-truth.json`; `projection.ts` receives events as the bases of scenes.
 
-**Изменение поведения:** отправить персонажа в ванную и сообщить о его смерти недостаточно; между этими событиями движок должен сначала сочинить конкретную причинную связь.
+**Behavior change:** sending a character to the bathroom and announcing their death is not enough; between these events the engine must first invent a concrete causal link.
 
-### 3. Обещание → продвижение → расплата
+### 3. Promise → progress → payoff
 
-**Основа:** §0, §3.2, §10, §13.
+**Basis:** §0, §3.2, §10, §13.
 
-Для каждого главного обещания определить: ожидаемый читателем результат, основание ожидания, промежуточные изменения, цену, событие расплаты и возникающее после неё ожидание.
+For each main promise define: the expected reader outcome, the basis of the expectation, intermediate changes, the price, the payoff event and the expectation arising after it.
 
-Планировщик назначает сценам вклад в эти цепочки: приблизить ответ, осложнить путь, изменить трактовку, исполнить обещание. Центральный payoff связывается с действием героя и результатом конфликта. Небольшой закрытый вопрос не обязан механически порождать новый: важен общий поток ожидания.
+The planner assigns scenes a contribution to these chains: bring the answer closer, complicate the path, change the interpretation, fulfill the promise. The central payoff is bound to the hero's action and the conflict outcome. A small closed question need not mechanically spawn a new one: what matters is the overall flow of expectation.
 
-**Интеграция:** `craft/promises.ts`; существующие `openLoopsIntroduced/Resolved` и `projectionMetrics` становятся представлениями этой модели, а не вторым независимым списком.
+**Integration:** `craft/promises.ts`; the existing `openLoopsIntroduced/Resolved` and `projectionMetrics` become representations of this model, not a second independent list.
 
-**Изменение поведения:** следующая сцена выбирается с пониманием, какого продвижения читатель ждёт после предыдущей.
+**Behavior change:** the next scene is chosen with an understanding of what progress the reader expects after the previous one.
 
-### 4. Причинное порождение следующей сцены
+### 4. Causal generation of the next scene
 
-**Основа:** §3.3–3.4, §5.3–5.4.
+**Basis:** §3.3–3.4, §5.3–5.4.
 
-Вместо одного поля `causalLink` сцена получает ссылки на конкретные последствия: что сделано, что стало возможным, что потеряно и почему возникла новая цель.
+Instead of one `causalLink` field the scene receives references to concrete consequences: what was done, what became possible, what was lost and why a new goal arose.
 
-До написания первой сцены строится общий причинный каркас. Во время черновика очередное задание выводится из фактически показанного состояния. Если исход сцены отличается от намеченного, автор корректирует зависимые ненаписанные сцены; самовольно подменять уже написанные события нельзя.
+Before writing the first scene a shared causal frame is built. During drafting the next directive is derived from the actually shown state. If a scene's outcome differs from the planned one, the author corrects the dependent unwritten scenes; already written events must not be silently replaced.
 
-**Интеграция:** `craft/sceneGraph.ts`; `projection.ts` сохраняет карточки и пакетную проекцию, но получает их из причинной сети; `packet.json` остаётся совместимым представлением для исполнения.
+**Integration:** `craft/sceneGraph.ts`; `projection.ts` keeps the cards and batched projection but derives them from the causal network; `packet.json` remains a compatible representation for execution.
 
-**Изменение поведения:** потеря ключа меняет доступные действия в следующей сцене, а не остаётся декоративной ценой в карточке.
+**Behavior change:** a lost key changes the available actions in the next scene instead of remaining a decorative price in the card.
 
-### 5. Арка героя через решения
+### 5. The hero's arc through decisions
 
-**Основа:** §4.9–4.9.1, §6.4.
+**Basis:** §4.9–4.9.1, §6.4.
 
-Разработать цепочку убеждение/код → способ добиваться цели → первоначальная польза → ошибка или испытание → растущая цена → кульминационный выбор.
+Develop the chain belief/code → method of pursuing the goal → initial benefit → mistake or trial → growing price → climactic choice.
 
-Для положительной, отрицательной и испытательной арки задать разные траектории. Второстепенные персонажи получают собственные желания и альтернативные ответы на тематический вопрос; их поступки создают давление на героя.
+For the positive, negative and testing arc set different trajectories. Supporting characters receive their own wants and alternative answers to the thematic question; their acts create pressure on the hero.
 
-**Интеграция:** `craft/characters.ts`, `character-engines.json`; сцене передаются действующие мотивы и доступные тактики текущего этапа, а не будущая моральная развязка.
+**Integration:** `craft/characters.ts`, `character-engines.json`; the scene receives the active motives and tactics available at the current stage, not the future moral resolution.
 
-**Изменение поведения:** герой приходит к финальному выбору через серию собственных решений, а не через повторные внутренние формулировки «теперь она поняла».
+**Behavior change:** the hero arrives at the final choice through a series of their own decisions, not through repeated internal formulations of "now she understood".
 
-### 6. Самостоятельная линия противодействия
+### 6. An independent line of opposition
 
-**Основа:** §4.2, §4.9, §4.11.
+**Basis:** §4.2, §4.9, §4.11.
 
-Построить для антагониста цель, обоснование, ресурсы, пределы знания, ограничения и последовательность действий. После значимого хода героя планировать ответ противодействующей силы с учётом того, что ей действительно известно.
+Build for the antagonist a goal, justification, resources, knowledge limits, constraints and a sequence of actions. After a significant hero move, plan the opposing force's response accounting for what it actually knows.
 
-Противником может быть человек, институт, среда или внутренний конфликт. Не добавлять злодея в историю, которой он не нужен. Действия вне POV сохраняются в авторской реальности; в текст попадают через наблюдаемые последствия или разрешённую смену точки зрения.
+The opponent can be a person, an institution, an environment or an internal conflict. Do not add a villain to a story that does not need one. Actions outside the POV are kept in authorial reality; they enter the text through observable consequences or a permitted point-of-view change.
 
-**Интеграция:** `craft/opposition.ts`; общая событийная модель из пункта 2 и причинная сеть из пункта 4.
+**Integration:** `craft/opposition.ts`; the shared event model from item 2 and the causal network from item 4.
 
-**Изменение поведения:** противник достигает результата конкретными ходами и может ошибаться, а не получает задним числом неограниченную осведомлённость и возможности.
+**Behavior change:** the opponent achieves results through concrete moves and can be wrong, instead of receiving retroactive unlimited awareness and capabilities.
 
-### 7. Ставки через сокращение возможностей
+### 7. Stakes through reduction of possibilities
 
-**Основа:** §4.3, §4.6, §4.8, §4.10.
+**Basis:** §4.3, §4.6, §4.8, §4.10.
 
-Отслеживать доступные пути к цели, время, поддержку, ресурсы, прикрытие и отношения. У решения указывать изменение этого состояния и цену успеха или поражения.
+Track the paths available to the goal, time, support, resources, cover and relationships. A decision states the change to this state and the price of success or defeat.
 
-Опорные повороты меняют набор возможностей и пригодность прежней стратегии. Мир активно влияет на выбор: устройство места, правила профессии, социальные связи и ограничения техники становятся причинами действий.
+Pivot points change the set of possibilities and the fitness of the former strategy. The world actively influences the choice: the layout of a place, the rules of a profession, social connections and technique limits become causes of actions.
 
-**Интеграция:** `storyWorld.ts` хранит состояние; `sceneGraph.ts` строит осложнения; поля `stakes` карточки выводятся из изменений ресурсов и отношений.
+**Integration:** `storyWorld.ts` stores the state; `sceneGraph.ts` builds complications; the card's `stakes` fields are derived from resource and relationship changes.
 
-**Изменение поведения:** повторная угроза отличается от предыдущей новым потерянным выходом или новой ценой, а не только силой тревожных эпитетов.
+**Behavior change:** a repeated threat differs from the previous one by a newly lost exit or a new price, not only by the strength of anxious epithets.
 
-### 8. Подготовка развязки обратным ходом
+### 8. Preparing the resolution backwards
 
-**Основа:** §2, §4.6, §4.12.
+**Basis:** §2, §4.6, §4.12.
 
-От финального действия определить необходимые навыки, предметы, знания, отношения и условия. Разместить их ранние появления, напоминания и изменяющиеся трактовки. Для загадок связать исходную улику, правдоподобную ошибочную интерпретацию и последующее переосмысление.
+From the final action determine the needed skills, items, knowledge, relationships and conditions. Place their early appearances, reminders and changing interpretations. For mysteries link the initial clue, a plausible misinterpretation and the later rethinking.
 
-Подготовка включается в обычные действия сцены с собственной целью, а не предъявляется списком «важных предметов». При находке нового решения в черновике создавать задачу ретроспективной подготовки для структурной редакции; не внедрять её молча в прошлые главы.
+The setup is woven into the ordinary actions of a scene with its own goal, not presented as a list of "important items". When a new solution is found in the draft, create a retrospective-setup task for the structural editor; do not silently insert it into earlier chapters.
 
-**Интеграция:** `craft/payoffs.ts`, `setups-payoffs.json`; существующие `propAnchors` расширяются ссылками на события и смысловые функции. Подготовками могут быть черты и отношения, а не только предметы.
+**Integration:** `craft/payoffs.ts`, `setups-payoffs.json`; the existing `propAnchors` are extended with references to events and meaning functions. Setups can be traits and relationships, not only items.
 
-**Изменение поведения:** развязка использует уже знакомое читателю, которое приобретает новый смысл.
+**Behavior change:** the resolution uses what is already familiar to the reader and acquires a new meaning.
 
-### 9. Режиссура знаний и раскрытий
+### 9. Direction of knowledge and revelations
 
-**Основа:** §2.2, §4.4, §4.6, §7.1.
+**Basis:** §2.2, §4.4, §4.6, §7.1.
 
-Для каждого важного факта хранить отдельно объективную версию, знания и убеждения персонажей, показанные читателю свидетельства и план раскрытия. Глобальное `learnsAt` недостаточно для нескольких POV: момент и способ узнавания нужны по персонажам.
+For each important fact store separately the objective version, the characters' knowledge and beliefs, the testimony shown to the reader, and the disclosure plan. A global `learnsAt` is not enough for several POVs: the moment and manner of learning are needed per character.
 
-Выбирать способ подачи: скрыть прошлое событие для загадки, показать приближающуюся опасность для suspense, дать читателю преимущество над героем для иронии. Запретить повторное «первое открытие» уже сообщённого факта; допустимо новое значение старой информации.
+Choose the delivery mode: hide a past event for a mystery, show an approaching danger for suspense, give the reader an advantage over the hero for irony. Forbid a repeated "first discovery" of an already reported fact; a new meaning for old information is allowed.
 
-**Интеграция:** `craft/revelations.ts`; расширение `Fact`, миграция `povKnows/newFacts`; `blindContext.ts` получает разрешённые знания конкретного POV и события узнавания текущей сцены.
+**Integration:** `craft/revelations.ts`; `Fact` extension, `povKnows/newFacts` migration; `blindContext.ts` receives the permitted knowledge of the specific POV and the current scene's learning event.
 
-**Изменение поведения:** автор сознательно распределяет сведения, а писатель не получает будущую разгадку вместе с общей завязкой.
+**Behavior change:** the author consciously distributes information, and the writer does not receive the future solution together with the shared premise.
 
-### 10. Работа автора с реакцией слепого читателя
+### 10. The author's work with the blind reader's reaction
 
-**Основа:** §3.1–3.2, §4.4, §12.
+**Basis:** §3.1–3.2, §4.4, §12.
 
-Добавить после читательской реакции короткое авторское решение: ожидание развивается как задумано; нужен шаг продвижения; подсказка слишком прозрачна; не хватает основания для нужной гипотезы; требуется вернуть утраченное личное значение.
+After the reader's reaction add a short authorial decision: the expectation develops as intended; a progress step is needed; the hint is too transparent; the basis for the needed hypothesis is missing; a lost personal meaning must be restored.
 
-Результат — конкретное изменение следующего задания или будущего раскрытия, ограниченное договором книги и уже написанным. Не переписывать историю вслед за каждой догадкой: читатель может правильно предугадать событие, а напряжение всё равно работает.
+The result is a concrete change to the next directive or a future disclosure, bounded by the book contract and what is already written. Do not rewrite the story after every guess: the reader may correctly predict an event and the tension still works.
 
-**Интеграция:** `craft/readerAdaptation.ts`; `readBlind` остаётся источником реакции, авторская операция получает разрешённый доступ к плану, `blindWriterContext` — только итоговую сценическую директиву без объяснения будущих секретов.
+**Integration:** `craft/readerAdaptation.ts`; `readBlind` remains the source of the reaction, the authorial operation gets permitted access to the plan, and `blindWriterContext` receives only the final scene directive without explaining future secrets.
 
-Читательская реакция привязана к ревизии прочитанного текста. После изменения источника она устаревает. Для первого пустого текста использовать начальное состояние без бессодержательного платного вызова.
+The reader's reaction is bound to the revision of the text read. After the source changes it becomes stale. For the first empty text use the initial state without a meaningless paid call.
 
-**Изменение поведения:** читательская модель реально влияет на подачу следующей сцены, а не только пополняет журнал.
+**Behavior change:** the reader model actually influences the delivery of the next scene instead of only filling the journal.
 
-### 11. Эмоциональное движение и ритм
+### 11. Emotional movement and rhythm
 
-**Основа:** §4.5, §4.7–4.8, §5.3, §10.
+**Basis:** §4.5, §4.7–4.8, §5.3, §10.
 
-Составить последовательность эмоциональных состояний и контрастов; отдельно назначить интенсивность, близость к персонажу и скорость повествования. Полярность «плюс/минус» сохранить, но не считать её полной моделью эмоции.
+Compose the sequence of emotional states and contrasts; assign intensity, closeness to the character and narrative speed separately. Keep the "plus/minus" polarity but do not treat it as the full model of emotion.
 
-Решать, где нужны действие, развернутая реакция, короткий переход, сжатое время, пауза или тихое окончание. Переносить последствия клиффхэнгера в следующую сцену. Выделять пространство для отношений и эмпатии до большой потери.
+Decide where action, an expanded reaction, a short transition, compressed time, a pause or a quiet ending is needed. Carry the cliffhanger's consequences into the next scene. Give space to relationships and empathy before a great loss.
 
-**Интеграция:** `craft/pacing.ts`; `targetWords`, `sceneType`, `rhythm` и `endingCadence` рассчитываются вместе с драматической функцией, а не независимо.
+**Integration:** `craft/pacing.ts`; `targetWords`, `sceneType`, `rhythm` and `endingCadence` are computed together with the dramatic function, not independently.
 
-**Изменение поведения:** книга получает контраст и ускорение, вместо одинаковой тревожной плотности во всех сценах.
+**Behavior change:** the book gains contrast and acceleration instead of uniform anxious density in all scenes.
 
-### 12. Форма под историю
+### 12. Form for the story
 
-**Основа:** §1.2, §5, §6.1–6.3.
+**Basis:** §1.2, §5, §6.1–6.3.
 
-До детальной проекции выбрать подходящую структуру и степень предварительной разработки. Для загадки — подробная причинная конструкция; для гибридного метода — известный финал и опорные события с открытыми связками; для исследовательского черновика — больше свободы и обязательная последующая перестройка.
+Before the detailed projection choose a suitable structure and degree of preliminary development. For a mystery — a detailed causal construction; for the hybrid method — a known ending and pivot events with open links; for an exploratory draft — more freedom and mandatory later reconstruction.
 
-Поддерживать эти ветви по очереди: сначала линейный подробный план, затем гибридный метод, после него исследовательский. Рамочная история, несколько POV и две временные линии подключаются после введения раздельных моделей времени и знаний. Не смешивать все схемы в одном промпте.
+Support these branches one at a time: first the linear detailed plan, then the hybrid method, then the exploratory one. A frame story, several POVs and two time lines are connected after the separate time and knowledge models are introduced. Do not mix all schemes in one prompt.
 
-**Совместимость:** восстановленный режим `classic-three-scenes` остаётся текущим режимом по умолчанию. Гибкая схема 1–4 сцен на главу вводится как отдельная явная настройка для нового проекта, а не тихая смена поведения. Авторские рекомендации по объёму не отменяют заданный пользователем размер.
+**Compatibility:** the restored `classic-three-scenes` mode remains the current default mode. The flexible 1–4 scenes per chapter scheme is introduced as a separate explicit setting for a new project, not a silent behavior change. Authorial length recommendations do not override the user-set size.
 
-**Интеграция:** `craft/form.ts`, `metrics.ts`, `ProjectInput`, `generationSettings.ts`; выбранная форма сохраняется в проекте и участвует в ключе совместимости.
+**Integration:** `craft/form.ts`, `metrics.ts`, `ProjectInput`, `generationSettings.ts`; the chosen form is saved in the project and participates in the compatibility key.
 
-**Изменение поведения:** движок перестаёт выдавать один способ построения за универсальный, сохраняя уже восстановленную схему.
+**Behavior change:** the engine stops emitting one construction method as universal, while keeping the already restored scheme.
 
-### 13. Персонажные голоса и восприятие
+### 13. Character voices and perception
 
-**Основа:** §7.1, §7.3.
+**Basis:** §7.1, §7.3.
 
-Для ключевых персонажей составить короткие рабочие профили: привычная длина реплики, степень прямоты, лексика, способ защиты, запретная тема, характер молчания. Для POV — профессиональное внимание, эмоциональные слепые зоны, телесное восприятие и характерные сравнения.
+For the key characters compose short working profiles: habitual line length, degree of directness, vocabulary, defense mode, forbidden topic, the nature of their silence. For the POV — professional attention, emotional blind spots, bodily perception and characteristic comparisons.
 
-Дать несколько коротких образцов речи в разных состояниях. В сцену передавать только профили присутствующих персонажей, их текущие цели и контекст общих отношений. Образцы используются как ориентир, не копируются дословно.
+Provide several short samples of speech in different states. Pass to the scene only the profiles of the present characters, their current goals and the context of shared relationships. Samples are used as orientation, not copied verbatim.
 
-**Интеграция:** `characters.ts`, `craft/prose.ts`, `blindContext.ts`. Биографические секреты не включаются в речевой профиль открытым текстом.
+**Integration:** `characters.ts`, `craft/prose.ts`, `blindContext.ts`. Biographical secrets are not included in the speech profile as plain text.
 
-**Изменение поведения:** одинаковое помещение описывается по-разному разными героями, а диалог различается не только именами говорящих.
+**Behavior change:** the same room is described differently by different heroes, and dialogue differs not only by speakers' names.
 
-### 14. Осознанное управление прозой
+### 14. Conscious prose management
 
-**Основа:** §4.5, §7.1–7.4, §10.
+**Basis:** §4.5, §7.1–7.4, §10.
 
-Перед сценой выбирать дистанцию, временной масштаб, плотность деталей и синтаксическое движение. Дальний план или повествовательное сжатие не обрабатываются как ошибка только потому, что отличаются от Deep POV.
+Before the scene choose distance, time scale, detail density and syntactic movement. A distant view or narrative compression is not handled as an error merely for differing from Deep POV.
 
-Сенсорные детали выбирать по функции: характеризовать взгляд, мешать действию, создавать ожидание или напоминать значимое. Микродетализацию применять в точках ожидания и удара, а не к каждому стакану. Подтекст задавать столкновением намерений, а не обязательной уклончивостью всех ответов.
+Choose sensory details by function: characterize the gaze, hinder the action, create expectation or remind of something significant. Apply micro-detail at points of expectation and impact, not to every glass. Set subtext through collision of intentions, not mandatory evasiveness of all answers.
 
-**Интеграция:** `prose.ts` формирует профиль исполнения; общие абсолютные стилистические запреты в `CRAFT_SYSTEM` становятся контекстными правилами. Анти-метафорическая директива сохраняет свой смысл: метафора не заменяет необходимое событие, но образность не запрещается сама по себе.
+**Integration:** `prose.ts` forms the execution profile; shared absolute stylistic bans in `CRAFT_SYSTEM` become contextual rules. The anti-metaphorical directive keeps its meaning: metaphor does not replace a necessary event, but imagery is not forbidden by itself.
 
-**Изменение поведения:** проза соответствует функции сцены; телесные реакции и предметные жесты перестают быть обязательным заполнителем каждого абзаца.
+**Behavior change:** prose matches the scene's function; bodily reactions and object gestures stop being mandatory filler of every paragraph.
 
-### 15. Перестройка книги как единого произведения
+### 15. Reconstruction of the book as a single work
 
-**Основа:** §6.2, §8.1, §8.3.
+**Basis:** §6.2, §8.1, §8.3.
 
-Перед переписыванием составлять один согласованный план операций над сценами: удалить, сжать, объединить, разделить, перенести, изменить исход, добавить подготовку. Сначала исправлять причинную и информационную конструкцию; затем согласованно исполнять правки текста.
+Before rewriting, compose one coherent plan of operations over the scenes: delete, compress, merge, split, move, change the outcome, add setup. First fix the causal and information construction; then execute the text edits coherently.
 
-Операция перечисляет зависимые сцены, новые входные и выходные состояния, переносимые раскрытия и сохраняемые удачные фрагменты. Все исполнители получают одну принятую версию изменений. Замены сначала собираются в отдельную ревизию; применение выполняется целиком. При сбое исходник остаётся доступен.
+The operation lists the dependent scenes, new input and output states, disclosures that move, and successful fragments that are kept. All executors receive one accepted version of the changes. Replacements are first assembled into a separate revision; application happens as a whole. On failure the source remains available.
 
-Сохранять число глав по договору; перераспределять сцены внутри разрешённой формы. В классическом режиме изменение внутренней композиции согласовывать с контрактом трёх сцен, а не обходить его скрытыми вставками.
+Keep the chapter count per contract; redistribute scenes within the permitted form. In classic mode, coordinate internal composition changes with the three-scene contract instead of bypassing it with hidden insertions.
 
-**Интеграция:** `craft/revision.ts`, `sceneGraph.ts`; `editorial.ts` передаёт структурные задачи этому механизму. Существующие архивы исходников, история, форматирование и итоговые обзоры сохраняются.
+**Integration:** `craft/revision.ts`, `sceneGraph.ts`; `editorial.ts` passes structural tasks to this mechanism. Existing source archives, history, formatting and final reviews are preserved.
 
-**Изменение поведения:** повторное раскрытие можно действительно перенести и убрать из прежнего места, а не переписать дважды разными словами.
+**Behavior change:** a repeated disclosure can actually be moved and removed from its former place, instead of being rewritten twice in different words.
 
-### 16. Разделение создания и отделки
+### 16. Separating creation from finishing
 
-**Основа:** §0, §8.1, §12–13.
+**Basis:** §0, §8.1, §12–13.
 
-В черновом режиме наблюдатель отвечает за реально произошедшее, доступные знания и исполнимость текущего действия. Нарушение канона требует локального восстановления или корректировки ненаписанного плана. Клише, длина фразы и недостаточно изящная метафора становятся задачами поздней редакции, а не причиной бесконечного переписывания сцены.
+In draft mode the observer is responsible for what actually happened, the available knowledge and the executability of the current action. A canon violation requires local recovery or correction of the unwritten plan. Clichés, phrase length and an insufficiently elegant metaphor become tasks of the late editor, not the reason for endlessly rewriting the scene.
 
-После завершения черновика: структура всей книги → проза → copyedit → холодная корректура. В пределах одного прохода не смешивать эти работы. В структурной редакции сначала искать сокращение и объединение, затем добавление объяснений.
+After the draft is complete: structure of the whole book → prose → copyedit → cold proofreading. Within a single pass do not mix these works. In structural editing first look for reduction and merging, then for adding explanations.
 
-Первые и последние 10% получают отдельные авторские задачи: вход в обещание и полное сценическое исполнение кульминации с последствиями. Не заменять развязку пересказом результатов расследования.
+The first and last 10% receive separate authorial tasks: entry into the promise and full scenic execution of the climax with consequences. Do not replace the resolution with a retelling of investigation results.
 
-**Интеграция:** режимы `draft/structural-revision/line-edit/copyedit/proofread` в оркестраторе; разделение `sceneNeedsRepair` на нарушение исполнения и отложенную работу с качеством. Существующие аудиты остаются диагностикой и источником адресных задач, но не заменяют эти операции.
+**Integration:** the `draft/structural-revision/line-edit/copyedit/proofread` modes in the orchestrator; splitting `sceneNeedsRepair` into an execution violation and deferred quality work. Existing audits remain diagnostics and the source of targeted tasks, but do not replace these operations.
 
-**Изменение поведения:** движок сначала доводит историю до конца, затем перерабатывает её сверху вниз.
+**Behavior change:** the engine first carries the story to the end, then reworks it top-down.
 
-## 5. Как распределить правила руководства
+## 5. How to distribute the guide's rules
 
-Ввести небольшой реестр операций в `craft/craftRules.ts`. Для каждой операции перечислить конкретные применяемые принципы и ссылки на разделы `bestbook.md`. В запрос включать только правила этой операции и необходимые артефакты.
+Introduce a small operations registry in `craft/craftRules.ts`. For each operation list the concrete applicable principles and references to `bestbook.md` sections. Include in the request only the rules of that operation and the necessary artifacts.
 
-Примеры:
+Examples:
 
-- Построение развязки: выбор, цена, причинный результат, выполнение жанрового обещания.
-- Подготовка улики: раннее появление, естественный контекст, ложная трактовка, позднее переосмысление.
-- Написание сцены: текущая цель, противодействие, поведение, POV, речевые профили и выбранная дистанция.
-- Сокращение главы: драматическая функция частей, причинные зависимости, сохранение значимой информации.
+- Building the resolution: choice, price, causal result, fulfillment of the genre promise.
+- Preparing a clue: early appearance, natural context, false interpretation, later rethinking.
+- Writing a scene: current goal, opposition, behavior, POV, speech profiles and the chosen distance.
+- Cutting a chapter: the dramatic function of parts, causal dependencies, preservation of significant information.
 
-Убрать `guide.slice(0, 20000)` из рабочего планирования после подключения соответствующих правил. Само руководство сохранить как источник и читаемую документацию. Не создавать второй несогласованный набор общей «литературной мудрости».
+Remove `guide.slice(0, 20000)` from working planning after the corresponding rules are connected. Keep the guide itself as the source and readable documentation. Do not create a second inconsistent set of general "literary wisdom".
 
-## 6. Порядок внедрения
+## 6. Order of adoption
 
-Пункты из разбора внедряются с учётом зависимостей. Этот порядок — рабочая дорожная карта; каждый этап заканчивается подключённым поведением в основном движке.
+The review items are implemented accounting for dependencies. This order is the working roadmap; each stage ends with connected behavior in the main engine.
 
-| Этап | Что внедряется | Пункты | Конкретный результат |
+| Stage | What is adopted | Items | Concrete result |
 | --- | --- | --- | --- |
-| 0 | Версионирование, артефакты, договор, возобновление, правила операций | Фундамент | Новый этап можно продолжить без потери старого проекта и повторного сочинения завершённой работы |
-| 1 | Логлайн, синопсис, базовый выбор формы | 1, базовая часть 12 | Досье получается из последовательных решений |
-| 2 | Реальная событийная линия, механика героя и противодействия | 2, 5, 6 | У истории есть конкретный исход и участники, которые сами действуют |
-| 3 | Последствия решений и сокращение возможностей | 4, 7 | Следующая сцена вытекает из текущей ситуации |
-| 4 | Обещания, обратная подготовка и раскрытия | 3, 8, 9 | Финал подготовлен, а информация раскрывается по принятому замыслу |
-| 5 | Эмоциональное движение, голоса и управление прозой | 11, 13, 14 | Пакет сцены задаёт характер и способ исполнения |
-| 6 | Реакция читателя → авторское решение → следующая сцена | 10 | Читательский отклик меняет подачу, не подменяя канон |
-| 7 | Черновой цикл без преждевременной полировки | Черновая часть 16 | Полный черновик с актуальным состоянием и отложенными задачами |
-| 8 | План перестройки, согласованная редакция, последовательная отделка | 15, остальная часть 16 | Книга меняется целиком, а не набором независимых правок глав |
-| 9 | Гибридная/исследовательская работа, гибкая композиция, затем сложные POV и время | Остальная часть 12 | Возможности включаются явно и используют уже работающие общие механизмы |
+| 0 | Versioning, artifacts, contract, resumption, operation rules | Foundation | A new stage can be continued without losing the old project or re-composing finished work |
+| 1 | Logline, synopsis, basic form choice | 1, basic part of 12 | The dossier is obtained from sequential decisions |
+| 2 | Real event line, hero and opposition mechanics | 2, 5, 6 | The story has a concrete outcome and actors who act on their own |
+| 3 | Consequences of decisions and reduction of possibilities | 4, 7 | The next scene follows from the current situation |
+| 4 | Promises, backward setup and revelations | 3, 8, 9 | The finale is prepared and information is disclosed per the accepted design |
+| 5 | Emotional movement, voices and prose management | 11, 13, 14 | The scene packet sets character and execution mode |
+| 6 | Reader reaction → authorial decision → next scene | 10 | Reader feedback changes delivery without replacing canon |
+| 7 | Draft cycle without premature polishing | Draft part of 16 | A full draft with current state and deferred tasks |
+| 8 | Reconstruction plan, coherent editing, sequential finishing | 15, remaining part of 16 | The book changes as a whole, not as a set of independent chapter edits |
+| 9 | Hybrid/exploratory work, flexible composition, then complex POV and time | Remaining part of 12 | Capabilities are enabled explicitly and use already working shared mechanisms |
 
-После каждого этапа обновлять этот документ: что реально подключено, какие артефакты создаются, какой пример прошёл через основной конвейер и что остаётся. Созданный модуль без вызова из основного движка не считается внедрением.
+After each stage update this document: what is actually connected, which artifacts are created, which example went through the main pipeline and what remains. A created module without a call from the main engine does not count as adoption.
 
-## 7. Изменения существующих модулей
+## 7. Changes to existing modules
 
-| Модуль | Изменение |
+| Module | Change |
 | --- | --- |
-| `utils/novel/craft/craftOrchestrator.ts` | Координация фаз и операций вместо содержания всех авторских решений в одном файле |
-| `utils/novel/craft/projection.ts` | Проекция причинного плана в сцены; пакетная обработка сохраняется |
-| `utils/novel/craft/blindContext.ts` | Сборка задания сцены из разрешённых знаний, характера, ритма и текущих событий |
-| `utils/novel/craft/observer.ts` | Фиксация показанных событий и знаний; разделение нарушения исполнения и будущей стилевой правки |
-| `utils/novel/craft/editorial.ts` | Передача структурных изменений в единый план; затем последовательные проходы отделки |
-| `utils/novel/craft/baselineReviews.ts` | Сохранение прежних итоговых аудитов, без превращения их в основной механизм сочинения |
-| `utils/novel/craft/metrics.ts` | Представления актуальных обещаний, ритма и объёма из общей модели |
-| `utils/novel/craft/readerTools.ts` | Сохранение читательских перспектив, серии и сравнений; связь с новым состоянием |
-| `utils/novel/author.ts`, `v2/types.ts` | Типы ремесленного состояния и версии; обновление ключа совместимости |
-| `utils/novel/v2/store.ts`, `persistent.ts`, `export.ts` | Сохранение артефактов, ревизий, связей и атомарного применения структурных изменений |
-| `utils/novel/v2/orchestrator.ts` | Возобновление операций и бюджеты по реальному объёму работы; исчерпание бюджета сохраняет состояние |
-| `hooks/useBookGenerator.ts`, `utils/generationSettings.ts` | Запуск и продолжение новых фаз; настройки формы без переиспользования несовместимого плана |
-| `utils/novel/deskTabs.ts` | Читаемые представления авторских решений и их связи с написанным текстом |
+| `utils/novel/craft/craftOrchestrator.ts` | Coordination of phases and operations instead of holding all authorial decisions in one file |
+| `utils/novel/craft/projection.ts` | Projection of the causal plan into scenes; batched processing is kept |
+| `utils/novel/craft/blindContext.ts` | Assembling the scene directive from permitted knowledge, character, rhythm and current events |
+| `utils/novel/craft/observer.ts` | Recording shown events and knowledge; separating the execution violation from the future style edit |
+| `utils/novel/craft/editorial.ts` | Passing structural changes into a single plan; then sequential finishing passes |
+| `utils/novel/craft/baselineReviews.ts` | Keeping the former final audits, without turning them into the main composition mechanism |
+| `utils/novel/craft/metrics.ts` | Representations of current promises, rhythm and length from the shared model |
+| `utils/novel/craft/readerTools.ts` | Reader perspectives, series and comparisons; connection with the new state |
+| `utils/novel/author.ts`, `v2/types.ts` | Craft state types and versions; compatibility key update |
+| `utils/novel/v2/store.ts`, `persistent.ts`, `export.ts` | Saving artifacts, revisions, links and atomic application of structural changes |
+| `utils/novel/v2/orchestrator.ts` | Operation resumption and budgets by actual work size; budget exhaustion saves the state |
+| `hooks/useBookGenerator.ts`, `utils/generationSettings.ts` | Starting and continuing new phases; form settings without reusing an incompatible plan |
+| `utils/novel/deskTabs.ts` | Readable representations of authorial decisions and their links to the written text |
 
-Новые модули из пунктов 1–16 вводятся по этапам, а не все сразу. Совместные типы и операции хранения разместить в `craft/state.ts` и `craft/types.ts`, чтобы избежать циклических зависимостей от оркестратора.
+The new modules from items 1–16 are introduced by stages, not all at once. Shared types and storage operations are placed in `craft/state.ts` and `craft/types.ts` to avoid circular dependencies on the orchestrator.
 
-## 8. Сохранения и совместимость
+## 8. Saves and compatibility
 
-- Перед миграцией сохранять исходный снимок проекта. Новую схему вводить с собственной версией.
-- Существующие книги остаются читаемыми и экспортируемыми. Старые карточки не выдаются за полноценную причинную модель.
-- Для продолжения старого проекта использовать его сохранённый режим. Переход на новую архитектуру — отдельная операция восстановления плана из текста, сохраняющая неизвестное как неизвестное.
-- Не сочинять задним числом «доказанную» историю преступления и не записывать её в показанный канон. Новые предложения автора хранятся отдельно до согласованной редакции.
-- Сохранять исходники при удалении и объединении сцен; сборка новой ревизии не уничтожает предыдущую.
-- Реакции читателя, пакеты сцены и планы правок привязывать к ревизиям источников. Не применять устаревший результат к изменившейся книге.
-- Все операции ограничены бюджетом вызовов и размером входа. При длинной книге использовать структурированные сводки и адресные исходные фрагменты с сохранёнными ссылками, а не бесконечно отправлять всю историю.
+- Before migration save the original project snapshot. Introduce the new scheme with its own version.
+- Existing books remain readable and exportable. Old cards are not passed off as a full causal model.
+- To continue an old project use its saved mode. Moving to the new architecture is a separate plan-recovery-from-text operation that keeps the unknown as unknown.
+- Do not retroactively compose a "proven" crime history and do not write it into the shown canon. New authorial proposals are kept separately until the coherent edit.
+- Keep sources when deleting and merging scenes; assembling a new revision does not destroy the previous one.
+- Bind reader reactions, scene packets and edit plans to source revisions. Do not apply a stale result to a changed book.
+- All operations are bounded by a call budget and input size. For a long book use structured summaries and targeted source fragments with saved references, instead of endlessly sending the whole history.
 
-## 9. Как показать, что изменилось именно письмо книги
+## 9. How to show that book writing itself changed
 
-Тесты нужны как подтверждение работы механики; рост числа проверок не является целью этого плана.
+Tests serve as confirmation that the mechanics work; growth in the number of checks is not the goal of this plan.
 
-Для каждого этапа показать цепочку **авторское решение → изменение задания сцены → изменение написанного события**. Использовать несколько коротких сюжетов с разными задачами:
+For each stage show the chain **authorial decision → change of the scene directive → change of the written event**. Use several short plots with different tasks:
 
-1. **Детектив:** реальный способ преступления, следы, ошибка трактовки, вывод и действие героя. Разгадка не подменяется сообщением об обвинении.
-2. **Триллер:** самостоятельные ходы противника, потеря безопасных выходов, смена стратегии и дорогой кульминационный выбор.
-3. **Испытательная арка:** герой сохраняет код и платит за это; движок не добавляет обязательное психологическое исцеление.
-4. **История отношений:** сближение, конкретная преграда, поступки с последствиями, различимые голоса и эмоциональная расплата.
+1. **Detective:** a real crime method, traces, a misinterpretation error, the hero's conclusion and action. The solution is not replaced by an accusation announcement.
+2. **Thriller:** independent enemy moves, loss of safe exits, a strategy change and an expensive climactic choice.
+3. **Testing arc:** the hero keeps the code and pays for it; the engine does not add mandatory psychological healing.
+4. **Relationship story:** closeness, a concrete obstacle, acts with consequences, distinguishable voices and emotional payoff.
 
-Отдельные технические свидетельства: продолжение с каждой фазы, сохранение канона, отсутствие будущих данных в писательском задании, согласованное перенесение раскрытия между сценами, сохранение исходников и работа экспорта.
+Separate technical evidence: continuation from every phase, canon preservation, absence of future data in the writing directive, coherent moving of a disclosure between scenes, source preservation and working export.
 
-После подключения полного пути — сквозная генерация хотя бы одной новой истории и её чтение целиком. Предыдущая книга может использоваться для структурной редакции, но не служит доказательством работы нового процесса создания.
+After the full path is connected — an end-to-end generation of at least one new story and its complete reading. The previous book can be used for structural editing, but it does not serve as evidence that the new creation process works.
 
-Если реальный запуск модели не выполнен, прямо записать это в статусе этапа. Скриптовые ответы подтверждают управление процессом, но не литературный эффект.
+If a real model run has not been performed, record that directly in the stage status. Scripted answers confirm process control, not the literary effect.
 
-## 10. Исполняемые связи между всеми 16 механизмами
+## 10. Executable links between all 16 mechanisms
 
-В каждой строке ниже требуется реализовать весь переход: вход → авторское действие → сохранённое решение → использование в тексте. Одного сохранённого JSON или дополнительного рецензента недостаточно.
+Each row below requires implementing the whole transition: input → authorial action → saved decision → use in the text. A single saved JSON or an additional reviewer is not enough.
 
-| № | Вход | Что делает авторская операция | Что получает следующий этап |
+| № | Input | What the authorial operation does | What the next stage receives |
 | --- | --- | --- | --- |
-| 1 | Запрос, жанр, обязательные события | Развивает логлайн в синопсис с исходом конфликта | Конкретное устройство истории для разработки участников и событий |
-| 2 | Синопсис, действующие лица, правила мира | Сочиняет осуществимые действия, их причины, доступ и следы | События, из которых можно вывести наблюдаемые сцены и улики |
-| 3 | Жанровое ожидание и исход истории | Распределяет обещания, продвижение и расплату по сценам | Текущая сцена получает определённый вклад в ожидание читателя |
-| 4 | Причинный каркас и показанный исход предыдущей сцены | Выводит новую цель из последствия; меняет ненаписанный маршрут при расхождении | Следующее задание учитывает реально потерянные возможности и приобретённые сведения |
-| 5 | Желание, убеждение или код героя | Строит решения, испытания, растущую цену и финальный выбор | В сцене герой выбирает доступную тактику под конкретным давлением |
-| 6 | Цель и возможности противодействующей силы | Планирует её самостоятельный ход и ответ на известные ей действия героя | Наблюдаемое препятствие или последствие, имеющее причину в мире |
-| 7 | Текущие ресурсы, время, отношения, пути к цели | Закрывает или удорожает определённый путь, оставляя следующий выбор | Изменённое состояние возможностей, обязательное для следующих сцен |
-| 8 | Решающее действие развязки | Проектирует раннюю подготовку, естественное напоминание и позднее применение | Сценические действия посадки детали; смысл развязки доступен автору, а не преждевременно писателю |
-| 9 | Реальные события, убеждения, выбранный POV | Назначает, кто, когда и через какое свидетельство узнаёт факт | Разрешённые знания до сцены и конкретное событие узнавания внутри неё |
-| 10 | Реакция читателя на уже написанное и авторский замысел | Решает, нужно ли изменить ясность, акцент или темп дальнейшей подачи | Адресная директива следующей сцене без раскрытия будущих секретов |
-| 11 | Последовательность событий и эмоциональные последствия | Выбирает действие, реакцию, паузу, контраст и относительное пространство сцены | Эмоциональная траектория и бюджет сцены в пределах общего объёма |
-| 12 | Договор книги и характер истории | Выбирает структуру, рабочий метод, композицию, POV и временные линии | Правила построения и допустимого пересмотра маршрута, используемые всеми дальнейшими операциями |
-| 13 | Участники сцены, отношения и текущие намерения | Задаёт речевые тактики и специфическое внимание POV | Различимые способы говорить, замечать, умалчивать и защищаться |
-| 14 | Драматическая функция, оптика и ритм сцены | Выбирает дистанцию, сжатие времени, детали, подтекст и синтаксическое движение | Короткое задание писателю на способ исполнения текущего события |
-| 15 | Полный черновик и обнаруженная структурная проблема | Строит один план зависимых переносов, сокращений и переписываний | Согласованная новая версия затронутых сцен, применяемая целиком |
-| 16 | Текущая фаза и завершённость рукописи | Доводит черновик до конца, затем запускает отдельные проходы сверху вниз | Структурно переработанная книга, затем работа со строкой, copyedit и корректура |
+| 1 | Request, genre, mandatory events | Develops the logline into a synopsis with the conflict outcome | A concrete story construction for developing actors and events |
+| 2 | Synopsis, acting characters, world rules | Composes feasible actions, their causes, access and traces | Events from which observable scenes and clues can be derived |
+| 3 | Genre expectation and story outcome | Distributes promises, progress and payoff across scenes | The current scene receives a definite contribution to reader expectation |
+| 4 | Causal frame and the shown outcome of the previous scene | Derives a new goal from the consequence; changes the unwritten route on divergence | The next directive accounts for actually lost possibilities and acquired knowledge |
+| 5 | The hero's want, belief or code | Builds decisions, trials, growing price and the final choice | In the scene the hero chooses an available tactic under concrete pressure |
+| 6 | The opposing force's goal and capabilities | Plans its independent move and response to the hero's known actions | An observable obstacle or consequence with a cause in the world |
+| 7 | Current resources, time, relationships, paths to the goal | Closes or raises the price of a certain path, leaving the next choice | A changed state of possibilities, mandatory for the following scenes |
+| 8 | The decisive action of the resolution | Designs the early setup, natural reminder and later application | Scenic setup actions for the detail; the resolution's meaning is available to the author, not prematurely to the writer |
+| 9 | Real events, beliefs, chosen POV | Assigns who, when and through which testimony learns the fact | Permitted knowledge before the scene and a concrete learning event inside it |
+| 10 | Reader reaction to already written text and the authorial design | Decides whether clarity, accent or pace of further delivery must change | A targeted directive for the next scene without revealing future secrets |
+| 11 | Event sequence and emotional consequences | Chooses action, reaction, pause, contrast and the scene's relative space | Emotional trajectory and scene budget within the total length |
+| 12 | Book contract and story character | Chooses structure, working method, composition, POV and time lines | Construction rules and permitted route revision used by all further operations |
+| 13 | Scene participants, relationships and current intentions | Sets speech tactics and the POV's specific attention | Distinguishable modes of speaking, noticing, withholding and defending |
+| 14 | Dramatic function, optics and rhythm of the scene | Chooses distance, time compression, details, subtext and syntactic movement | A short writing directive on the execution mode of the current event |
+| 15 | Full draft and an detected structural problem | Builds one plan of dependent moves, cuts and rewrites | A coherent new version of the affected scenes, applied as a whole |
+| 16 | Current phase and manuscript completeness | Carries the draft to the end, then runs separate top-down passes | A structurally reworked book, then line work, copyedit and proofreading |
 
-### Разделение ответственности кода и модели
+### Separation of responsibilities between code and model
 
-**Модель сочиняет:** механизм событий, характеры и выборы, противодействие, смысл подготовки, распределение раскрытий, эмоциональные контрасты, сценическое действие и саму прозу. Короткие правила из руководства задаются для соответствующей операции.
+**The model composes:** the event mechanism, characters and choices, opposition, the meaning of setups, distribution of disclosures, emotional contrasts, scenic action and the prose itself. Short rules from the guide are set for the corresponding operation.
 
-**Код организует:** порядок операций, устойчивые ссылки, доступ к знаниям, сохранение версий, передачу последствий, распределение общего бюджета слов, возобновление и согласованное применение изменений. Например, автор выбирает относительную драматическую ёмкость сцен, а код переводит её в численные бюджеты с заданной общей суммой.
+**The code organizes:** the order of operations, stable references, knowledge access, version saving, transmission of consequences, distribution of the shared word budget, resumption and coherent application of changes. For example, the author chooses the relative dramatic capacity of scenes, and the code converts it into numeric budgets with a given total.
 
-**Наблюдатель фиксирует:** что действительно произошло в написанном тексте и какие знания получены. **Слепой читатель сообщает:** что он понял, чего ждёт и где теряет интерес. Решение о дальнейшей истории остаётся у авторской операции.
+**The observer records:** what actually happened in the written text and which knowledge was gained. **The blind reader reports:** what they understood, what they expect and where they lose interest. The decision about the further story stays with the authorial operation.
 
-### Один полный оборот сценического двигателя
+### One full turn of the scene engine
 
 ```text
-Авторский план + показанное состояние + последняя реакция читателя
-  → выбор текущей цели и доступных действий
-  → ход противодействия и цена выбора
-  → вклад в обещания, подготовку и раскрытия
-  → эмоциональный режим, голос и способ повествования
-  → изолированное задание текущему писателю
-  → написанная сцена
-  → фиксация показанных событий и знаний
-  → обновление возможностей и ненаписанного маршрута
-  → следующий оборот
+Authorial plan + shown state + latest reader reaction
+  → choice of current goal and available actions
+  → opposition move and price of the choice
+  → contribution to promises, setups and revelations
+  → emotional mode, voice and narrative method
+  → isolated directive for the current writer
+  → written scene
+  → recording of shown events and knowledge
+  → update of possibilities and the unwritten route
+  → next turn
 ```
 
-Пример: героиня использовала пропуск и потеряла прикрытие. Противник узнаёт о проникновении через предусмотренный журнал доступа, отменяет пропуск и переносит документ. Следующая сцена требует другого способа доступа и решения, стоит ли раскрыть союзнику свой секрет. Заранее показанная особенность служебного маршрута позволяет действовать; её использование одновременно продвигает расследование и ухудшает отношения. Писатель получает текущую ситуацию и доступные свидетельства. Причина будущей развязки остаётся в авторском плане до назначенного момента.
+Example: the heroine used a pass and lost her cover. The opponent learns of the intrusion through the planned access log, cancels the pass and moves the document. The next scene requires another access method and a decision on whether to reveal her secret to the ally. A shown peculiarity of the staff route allows action; using it simultaneously advances the investigation and worsens relationships. The writer receives the current situation and available testimony. The reason of the future resolution stays in the authorial plan until the appointed moment.
 
-Здесь сразу работают причинность, самостоятельный противник, сокращение возможностей, выбор героя, подготовка, знания и эмоциональная цена. Именно такие связи должны появиться в основном цикле генерации.
+Here causality, an independent opponent, reduction of possibilities, the hero's choice, setup, knowledge and emotional price all work at once. These are exactly the links that must appear in the main generation loop.
 
-### Порядок работы над пунктами
+### Order of work on the items
 
-Очередь реализации указана в §6 с учётом зависимостей. Нумерация 1–16 сохраняется для учёта полного объёма: базовый выбор формы из пункта 12 нужен уже перед сценами, а его сложные режимы внедряются после устойчивого линейного пути. Каждый этап подключается к основному запуску до перехода к следующему.
+The implementation queue is given in §6 with dependencies accounted for. The numbering 1–16 is kept for tracking the full scope: the basic form choice from item 12 is needed already before scenes, while its complex modes are adopted after the stable linear path. Each stage is connected to the main run before moving to the next.
 
-При завершении этапа записывать четыре результата: что теперь делает движок, где это подключено, какое задание сцены изменилось и какой написанный фрагмент показывает эффект. Незавершённые части сохранять в плане явно; добавления не заменяют ранее согласованные механизмы.
+When a stage completes, record four results: what the engine now does, where it is connected, which scene directive changed and which written fragment shows the effect. Keep unfinished parts explicitly in the plan; additions do not replace previously agreed mechanisms.
 
-## 11. Условие завершения всей интеграции
+## 11. Completion condition of the whole integration
 
-Работа закончена, когда основной движок создаёт связанные авторские решения по всем 16 пунктам, использует их при подготовке и написании сцен, обновляет их по фактическому развитию текста и перерабатывает книгу согласованно сверху вниз. Каждый пункт должен иметь наблюдаемый пример влияния на произведение. Сохранённый текст руководства, поля без использования и положительный отчёт рецензента этого не заменяют.
+The work is done when the main engine creates linked authorial decisions across all 16 items, uses them in preparing and writing scenes, updates them as the text actually develops, and reworks the book coherently top-down. Each item must have an observable example of influence on the work. Saved guide text, unused fields and a reviewer's positive report do not replace this.

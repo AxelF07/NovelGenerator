@@ -152,18 +152,18 @@ BookDisplay.tsx
    - Click **«Review Task»** on any item: Generates a dedicated Diff Review Card in the chat for that specific item.
 
 ### 4.2 Natural Language Command Workflow
-1. The author types: *«В третьей главе замени упоминание кафельного пола на известняк»*.
-2. The Agent calls `search_manuscript("кафельный пол", chapter=3)` -> finds paragraph in Chapter 3.
-3. The Agent calls `inspect_dependencies("кафельный пол")` -> confirms it only appears in Chapter 3.
+1. The author types: *«In the third chapter, replace the mention of the tile floor with limestone»*.
+2. The Agent calls `search_manuscript("tile floor", chapter=3)` -> finds paragraph in Chapter 3.
+3. The Agent calls `inspect_dependencies("tile floor")` -> confirms it only appears in Chapter 3.
 4. The Agent outputs a **Diff Review Card**:
    - Target: Chapter 3.
-   - Red: `...с тяжелым стуком опустился на холодный кафельный пол...`
-   - Green: `...с тяжелым стуком опустился на холодный известняк пещеры...`
-   - Rationale: *«Замена кафеля на известняк в соответствии с каноном пещеры.»*
-5. The author clicks **«Применить патч»**:
+   - Red: `...with a heavy thud he sank onto the cold tile floor...`
+   - Green: `...with a heavy thud he sank onto the cold limestone of the cave...`
+   - Rationale: *«Replacing the tile with limestone to match the cave canon.»*
+5. The author clicks **«Apply patch»**:
    - The manuscript in Column 2 updates immediately.
    - Column 2 scrolls to Chapter 3 and flashes the paragraph in green/zinc highlight.
-   - The card shows `✓ Применено` with an `[Откатить]` button.
+   - The card shows `✓ Applied` with an `[Undo]` button.
 
 ---
 

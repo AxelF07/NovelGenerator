@@ -1,123 +1,123 @@
-# Руководство по дизайну обложек и промо-графики (Cover Design Guide)
+# Cover and promo graphics design guide (Cover Design Guide)
 
-> Практическое дополнение к [COVER_SPECIFICATIONS.md](COVER_SPECIFICATIONS.md): там — размеры, здесь — как делать, чтобы обложка проходила модерацию и продавала.
+> A practical companion to [COVER_SPECIFICATIONS.md](COVER_SPECIFICATIONS.md): there are the sizes, here is how to make a cover that passes moderation and sells.
 >
-> **Статус проверки (октябрь 2026):** требования KDP (eBook и Paperback), ACX и Google Play Books сверены с официальными страницами справки. Требования YouTube, Instagram/Facebook, TikTok, X и Pinterest взяты из сторонних справочников, которые местами расходятся между собой; спорные цифры помечены ⚠️ — перед загрузкой сверяйтесь с официальными страницами (список в конце).
+> **Verification status (October 2026):** KDP (eBook and Paperback), ACX and Google Play Books requirements were checked against official help pages. YouTube, Instagram/Facebook, TikTok, X and Pinterest requirements come from third-party references that sometimes disagree with each other; disputed figures are marked ⚠️ — verify against official pages before uploading (list at the end).
 
 ---
 
-## 0. Главное в пяти пунктах
+## 0. The main points in five items
 
-1. **Обложка — это реклама, а не иллюстрация.** Ее задача — за полсекунды на миниатюре ~100 px сказать «жанр + настроение + обещание» и вызвать клик.
-2. **Жанр читается раньше названия.** Покупатель сначала опознает «свое» (палитра, шрифт, тип изображения), затем читает. Слишком оригинальная обложка, выпадающая из жанра, продает хуже.
-3. **Один фокус, максимум три уровня текста.** Название → автор → (подзаголовок/серия/слоган). Все остальное — шум.
-4. **Проверяйте в миниатюре.** Если при ширине 100–150 px не читается название и непонятно, что это за жанр, — переделывать.
-5. **DPI важен только для печати.** Для экрана считаются только пиксели (подробно в разделе 2).
+1. **A cover is advertising, not an illustration.** Its job is to say "genre + mood + promise" in half a second at a ~100 px thumbnail and to trigger a click.
+2. **Genre is read before the title.** The buyer first recognizes "theirs" (palette, font, image type), then reads. A cover that is too original and falls outside the genre sells worse.
+3. **One focus, at most three levels of text.** Title → author → (subtitle/series/tagline). Everything else is noise.
+4. **Check at thumbnail size.** If the title is unreadable and the genre unclear at 100–150 px width, redo it.
+5. **DPI matters only for print.** For screens only pixels count (details in section 2).
 
 ---
 
-## 1. Сводная таблица форматов
+## 1. Format summary table
 
-| Формат | Размер, px | Пропорция | DPI | Цвет | Файл | Ключевое ограничение |
+| Format | Size, px | Ratio | DPI | Color | File | Key constraint |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| eBook (Amazon KDP) | `1600 × 2560` | 1:1.6 | не важен (KDP пишет 72; 300 — не мешает) | RGB (sRGB) | JPG / TIFF | < 50 МБ; мин. 625×1000, макс. 10000 по стороне |
-| Аудиокнига (ACX/Audible) | `3000 × 3000` (мин. 2400×2400) | 1:1 | мин. 72 | RGB, 24-bit | JPG / PNG / TIF | **≤ 8 МБ**; без рамок, без штрихкодов, без брендинга Audible |
-| Аудиокнига (Google Play Books) | `3000 × 3000` (допустимо 1024–7200) | 1:1 рекомендовано | мин. 72 | RGB | JPG / PNG | — |
-| Печать KDP Paperback | см. раздел 4 | разворот | **300 обязательно** | CMYK | **один PDF** | bleed 0.125", текст ≥ 0.125" от обреза, рекомендовано ≤ 40 МБ |
-| YouTube thumbnail | `1280 × 720` | 16:9 | не важен | sRGB | JPG / PNG | ≤ 2 МБ ⚠️; мин. ширина 640 |
-| YouTube кадр / заставка | `1920 × 1080` | 16:9 | не важен | sRGB (Rec.709 для видео) | PNG для монтажа | — |
-| Пост 4:5 (Instagram, Facebook) | `1080 × 1350` | 4:5 | не важен | sRGB | JPG / PNG | в сетке профиля Instagram обрезается до 3:4 ⚠️ |
-| Квадратный пост | `1080 × 1080` | 1:1 | не важен | sRGB | JPG / PNG | — |
-| Stories / Reels / TikTok | `1080 × 1920` | 9:16 | не важен | sRGB | JPG / PNG / MP4 | верх и низ закрыты интерфейсом |
-| X / Twitter (картинка в ленте) | `1600 × 900` | 16:9 | не важен | sRGB | JPG / PNG | ≤ 5 МБ ⚠️. Шапка профиля — это другой формат: `1500 × 500` (3:1) |
-| Pinterest-пин | `1000 × 1500` | 2:3 | не важен | sRGB | JPG / PNG | ≤ 20 МБ ⚠️; выше 1:2.1 обрезается |
+| eBook (Amazon KDP) | `1600 × 2560` | 1:1.6 | not important (KDP says 72; 300 does not hurt) | RGB (sRGB) | JPG / TIFF | < 50 MB; min. 625×1000, max. 10000 per side |
+| Audiobook (ACX/Audible) | `3000 × 3000` (min. 2400×2400) | 1:1 | min. 72 | RGB, 24-bit | JPG / PNG / TIF | **≤ 8 MB**; no borders, no barcodes, no Audible branding |
+| Audiobook (Google Play Books) | `3000 × 3000` (1024–7200 acceptable) | 1:1 recommended | min. 72 | RGB | JPG / PNG | — |
+| KDP Paperback print | see section 4 | wrap | **300 required** | CMYK | **a single PDF** | bleed 0.125", text ≥ 0.125" from trim, recommended ≤ 40 MB |
+| YouTube thumbnail | `1280 × 720` | 16:9 | not important | sRGB | JPG / PNG | ≤ 2 MB ⚠️; min. width 640 |
+| YouTube frame / title card | `1920 × 1080` | 16:9 | not important | sRGB (Rec.709 for video) | PNG for editing | — |
+| 4:5 post (Instagram, Facebook) | `1080 × 1350` | 4:5 | not important | sRGB | JPG / PNG | cropped to 3:4 in the Instagram profile grid ⚠️ |
+| Square post | `1080 × 1080` | 1:1 | not important | sRGB | JPG / PNG | — |
+| Stories / Reels / TikTok | `1080 × 1920` | 9:16 | not important | sRGB | JPG / PNG / MP4 | top and bottom covered by the interface |
+| X / Twitter (in-stream image) | `1600 × 900` | 16:9 | not important | sRGB | JPG / PNG | ≤ 5 MB ⚠️. The profile header is a different format: `1500 × 500` (3:1) |
+| Pinterest pin | `1000 × 1500` | 2:3 | not important | sRGB | JPG / PNG | ≤ 20 MB ⚠️; taller than 1:2.1 gets cropped |
 
 ---
 
-## 2. Где DPI важен, а где нет
+## 2. Where DPI matters and where it does not
 
-| Ситуация | Важен ли DPI | Почему |
+| Situation | Does DPI matter | Why |
 | :--- | :--- | :--- |
-| Печать (Paperback, Hardcover, постеры) | **Да, 300 dpi обязательно** | DPI задает физический размер: 6" × 300 dpi = 1800 px. Меньше — размытие на бумаге, KDP предупреждает или отклоняет |
-| eBook, аудиокнига, соцсети, YouTube | **Нет** | Экран показывает пиксели. Файл 1600×2560 при 72 и при 300 dpi — одна и та же картинка |
-| Требование площадки «мин. 72 dpi» (ACX, Google) | Формально да | Это проверка метаданных. Поставьте 72 или 300 в поле — на изображение не влияет |
+| Print (Paperback, Hardcover, posters) | **Yes, 300 dpi required** | DPI sets the physical size: 6" × 300 dpi = 1800 px. Less — blur on paper; KDP warns or rejects |
+| eBook, audiobook, social networks, YouTube | **No** | The screen shows pixels. A 1600×2560 file at 72 and at 300 dpi is the same picture |
+| Platform requirement "min. 72 dpi" (ACX, Google) | Formally yes | It is a metadata check. Set 72 or 300 in the field — it does not affect the image |
 
-**Ловушки:**
-- Поменять 72 → 300 dpi в метаданных без увеличения пикселей = ничего не меняет. Для печати нужно *иметь* 300 пикселей на дюйм физического размера.
-- Растягивать маленькое изображение до нужного размера — плохо: появляются размытие и артефакты. Работайте в исходном размере или больше; при нехватке используйте AI-апскейл и проверяйте результат при 100%.
-- Для печати исходные картинки должны быть размещены в макете в масштабе 100% (требование KDP).
+**Traps:**
+- Changing 72 → 300 dpi in metadata without adding pixels changes nothing. For print you must *have* 300 pixels per inch of physical size.
+- Stretching a small image to the needed size is bad: blur and artifacts appear. Work at the original size or larger; when short, use AI upscaling and check the result at 100%.
+- For print, source images must be placed in the layout at 100% scale (KDP requirement).
 
 ---
 
-## 3. Форматы подробно
+## 3. Formats in detail
 
 ### 3.1. eBook — Amazon KDP (1600 × 2560)
 
-| Параметр | Значение |
+| Parameter | Value |
 | :--- | :--- |
-| Назначение | Главная витрина книги: выдача Amazon, карточка товара, библиотека Kindle, реклама Amazon Ads |
-| Размер | `1600 × 2560` px (идеал по KDP); минимум 625×1000, макс. 10 000 по стороне |
-| DPI / цвет | DPI не важен; RGB (sRGB). CMYK не загружать |
-| Файл | JPG (качество 90–100) или TIFF, < 50 МБ |
-| Safe zone | Не официальная, но практическая: ~80–100 px от краев. В миниатюрах Amazon поверх углов бывают значки и бейджи. Тонкие элементы у края на белом фоне сайта «растворяются» — дайте светлой обложке рамку 3–4 px серого цвета (KDP рекомендует рамку для очень светлых обложек) |
-| Где ее видят | **Размером ~60–160 px по ширине** в выдаче и рекомендациях. Проектируйте под этот размер, а не под полный |
+| Purpose | The book's main storefront: Amazon search results, product page, Kindle library, Amazon Ads |
+| Size | `1600 × 2560` px (KDP ideal); minimum 625×1000, maximum 10,000 per side |
+| DPI / color | DPI does not matter; RGB (sRGB). Do not upload CMYK |
+| File | JPG (quality 90–100) or TIFF, < 50 MB |
+| Safe zone | Not official, but practical: ~80–100 px from the edges. In Amazon thumbnails, icons and badges sometimes overlay the corners. Thin elements near the edge "dissolve" on the site's white background — give a light cover a 3–4 px gray border (KDP recommends a border for very light covers) |
+| Where it is seen | **At ~60–160 px width** in search results and recommendations. Design for that size, not for full view |
 
-**Композиция:**
-- Одна доминанта (фигура, объект, символ) по центру или по правилу третей.
-- Название — в верхней или нижней трети, занимает 25–40% высоты обложки в сумме с автором.
-- Имя автора: крупно, если имя продает (бренд), иначе меньше названия.
-- Серия и номер — небольшой бейдж или плашка («Книга 1»), часто сверху.
+**Composition:**
+- One dominant (figure, object, symbol) centered or on the rule of thirds.
+- Title in the top or bottom third, occupying 25–40% of the cover height together with the author.
+- Author name: large if the name sells (a brand), otherwise smaller than the title.
+- Series and number — a small badge or plate ("Book 1"), often at the top.
 
-**Типографика:**
-- 1–2 гарнитуры максимум. Название — толстый шрифт с высоким контрастом с фоном.
-- Минимальная высота строк названия: такая, чтобы буквы были ≥ 8–10 px на миниатюре 100 px по ширине (то есть ~200+ px в оригинале для коротких названий).
-- Обводка, тень, свечение — только чтобы отделить текст от фона, без декоративного переизбытка.
-- Тонкие засечки и рукописные шрифты для длинных названий — плохо читаются в миниатюре.
+**Typography:**
+- 1–2 typefaces maximum. Title — a bold font with high contrast against the background.
+- Minimum title line height: letters ≥ 8–10 px at a 100 px wide thumbnail (i.e. ~200+ px in the original for short titles).
+- Outline, shadow, glow — only to separate text from background, without decorative excess.
+- Thin serifs and handwritten fonts for long titles read poorly at thumbnail size.
 
-**Изображения:** фото или иллюстрация с лицензией на коммерческое использование (стоки, свои работы, AI-изображения с проверкой прав и правил площадки). Никаких «водяных знаков», чужих логотипов, брендов.
+**Images:** a photo or illustration licensed for commercial use (stock, own works, AI images with rights and platform rules checked). No watermarks, third-party logos, brands.
 
-**Чего избегать:** мелкий текст, цитаты рецензий мелким шрифтом, отзывы и слоганы на 3 строки, много объектов, темное на темном, текст поверх детализированного фона без подложки, фраза «бесплатно»/цены/упоминания других магазинов.
+**What to avoid:** small text, review quotes in a fine font, reviews and three-line taglines, many objects, dark on dark, text over a detailed background without a backing plate, the word "free"/prices/mentions of other stores.
 
-### 3.2. Аудиокнига — ACX/Audible и Google Play Books (3000 × 3000)
+### 3.2. Audiobook — ACX/Audible and Google Play Books (3000 × 3000)
 
-| Параметр | ACX / Audible (официально) | Google Play Books (официально) |
+| Parameter | ACX / Audible (official) | Google Play Books (official) |
 | :--- | :--- | :--- |
-| Размер | мин. `2400 × 2400`, рекомендуем `3000 × 3000` | 1024–7200 px по стороне, квадрат рекомендуется |
-| Пропорция | **строго 1:1**, изображение на всю площадь (без полей и рамок) | 1:1 рекомендовано |
-| DPI | мин. 72 | мин. 72 |
-| Цвет | RGB, ≥ 24-bit | RGB |
-| Файл | JPG / PNG / TIF, **≤ 8 МБ** | JPG / PNG |
-| Обязательно | название и автор хорошо видны; название совпадает с указанным в карточке | — |
-| Запрещено (ACX) | размытость, бренд Audible, водяные знаки, чужие изображения без прав, фото физических носителей и упоминания других форматов, других магазинов и сайтов, длительность и цены, **штрихкоды и QR**, развороты печатной книги, непристойности | — |
+| Size | min. `2400 × 2400`, recommended `3000 × 3000` | 1024–7200 px per side, square recommended |
+| Ratio | **strictly 1:1**, image fills the whole area (no margins or borders) | 1:1 recommended |
+| DPI | min. 72 | min. 72 |
+| Color | RGB, ≥ 24-bit | RGB |
+| File | JPG / PNG / TIF, **≤ 8 MB** | JPG / PNG |
+| Required | title and author clearly visible; title matches the listing | — |
+| Forbidden (ACX) | blurriness, Audible branding, watermarks, third-party images without rights, photos of physical media and mentions of other formats, stores and sites, duration and prices, **barcodes and QR**, print book wraps, indecency | — |
 
-**Особая safe zone ACX:** Audible может поставить бейдж «Only from Audible» в **нижний правый угол**, занимающий до ~41% ширины и высоты от угла. → Не размещайте название и имя автора в нижнем правом квадранте.
+**Special ACX safe zone:** Audible may place an "Only from Audible" badge in the **bottom-right corner**, taking up to ~41% of the width and height from the corner. → Do not place the title and author name in the bottom-right quadrant.
 
-**Как адаптировать из eBook (1:1.6 → 1:1):**
-- Не сжимать и не обрезать eBook-обложку по центру — потеряется текст.
-- Пересобрать: фон расширить по горизонтали (дорисовать, AI-outpainting), доминанту оставить, текст пересобрать. Название часто выгоднее разместить сверху, автора снизу слева.
-- Добавить пометку «Аудиокнига» / «Читает [имя]» можно (если имя чтеца продает), но не упоминать длительность.
+**How to adapt from eBook (1:1.6 → 1:1):**
+- Do not squeeze or center-crop the eBook cover — text will be lost.
+- Rebuild: extend the background horizontally (paint in, AI outpainting), keep the dominant, rebuild the text. The title is often better placed across the top, the author at the bottom left.
+- An "Audiobook" / "Read by [name]" mark may be added (if the narrator's name sells), but do not mention duration.
 
-### 3.3. Печатная обложка KDP Paperback (разворот)
+### 3.3. KDP Paperback print cover (wrap)
 
-| Параметр | Значение (KDP, официально) |
+| Parameter | Value (KDP, official) |
 | :--- | :--- |
-| Структура | **Один PDF**: задняя сторона + корешок + лицевая, одним изображением |
-| Bleed (вылет) | 0.125" (3.2 мм = **38 px** при 300 dpi) сверху, снизу и по внешним краям |
-| Safe zone | Текст и важные элементы — **не ближе 0.125" к линии обреза** (то есть ≥ 75 px от края файла). Рамки не рекомендуются; если есть — ≥ 0.25" от обреза |
-| Корешок | Текст на корешке — только при **> 79 страницах** (Cover Creator — от 80). Отступ текста от каждого края корешка — ≥ 0.0625" (≈ 19 px) |
-| Разрешение | **Мин. 300 dpi**, изображения в макете в масштабе 100% |
-| Цвет | **CMYK**; не смешивать цветовые пространства; spot-цвета конвертировать в CMYK. Встроенные ICC-профили KDP удаляет |
-| Шрифт | Мин. 7 pt; шрифты встроить (embed) |
-| PDF | Сведенные прозрачности (flatten), без меток обреза, цветовых шкал, текста шаблона и защиты; < 650 МБ (рекомендовано ≤ 40 МБ) |
-| Штрихкод | Если не свой — KDP поставит сам в правый нижний угол задней сторонки. Оставьте свободной зону ≈ 2" × 1.2" (≈ 600 × 360 px) с отступом от обреза |
+| Structure | **A single PDF**: back cover + spine + front cover, as one image |
+| Bleed | 0.125" (3.2 mm = **38 px** at 300 dpi) top, bottom and outer edges |
+| Safe zone | Text and important elements — **no closer than 0.125" to the trim line** (i.e. ≥ 75 px from the file edge). Borders are not recommended; if present — ≥ 0.25" from trim |
+| Spine | Spine text only at **> 79 pages** (Cover Creator — from 80). Text offset from each spine edge — ≥ 0.0625" (≈ 19 px) |
+| Resolution | **Min. 300 dpi**, images in the layout at 100% scale |
+| Color | **CMYK**; do not mix color spaces; convert spot colors to CMYK. KDP removes embedded ICC profiles |
+| Font | Min. 7 pt; fonts embedded |
+| PDF | Flattened transparencies, no trim marks, color bars, template text or protection; < 650 MB (recommended ≤ 40 MB) |
+| Barcode | If none of your own — KDP places one in the bottom-right corner of the back cover. Leave a free area of ≈ 2" × 1.2" (≈ 600 × 360 px) with trim offset |
 
-**Формула ширины:** `bleed + задняя + корешок + лицевая + bleed`. Корешок = страницы × коэффициент бумаги:
-- белая ч/б — **0.002252"/стр.**; кремовая — **0.0025"/стр.**; premium color — 0.002347"/стр.; standard color — 0.002252"/стр.
-- Размеры в `COVER_SPECIFICATIONS.md` рассчитаны **для белой бумаги**. Для кремовой корешок толще — пересчитайте калькулятором KDP.
+**Width formula:** `bleed + back + spine + front + bleed`. Spine = pages × paper coefficient:
+- white b/w — **0.002252"/page**; cream — **0.0025"/page**; premium color — 0.002347"/page; standard color — 0.002252"/page.
+- Sizes in `COVER_SPECIFICATIONS.md` are computed **for white paper**. For cream the spine is thicker — recompute with the KDP calculator.
 
-**Разметка по пикселям (белая бумага, 300 dpi):**
+**Pixel marking (white paper, 300 dpi):**
 
-| Страниц | Корешок, px | 5×8: лицевая начинается с x = | 5.5×8.5: x = | 6×9: x = |
+| Pages | Spine, px | 5×8: front starts at x = | 5.5×8.5: x = | 6×9: x = |
 | :--- | :--- | :--- | :--- | :--- |
 | 150 | 101 | 1639 | 1789 | 1939 |
 | 200 | 135 | 1673 | 1823 | 1973 |
@@ -126,225 +126,225 @@
 | 350 | 236 | 1774 | 1924 | 2074 |
 | 400 | 270 | 1808 | 1958 | 2108 |
 
-(Задняя сторонка: от x = 0 до 38 + ширина обреза × 300; корешок сразу за ней. Сверяйте со скачанным шаблоном KDP — это первоисточник.)
+(Back cover: from x = 0 to 38 + trim width × 300; the spine immediately follows it. Verify against the downloaded KDP template — that is the source of truth.)
 
-**Задняя сторона (продает так же, как аннотация на странице книги):**
-- Хук-заголовок 1 строкой → аннотация 120–180 слов → 1–2 короткие цитаты отзывов/«Для поклонников X» → фото/строка об авторе (опционально).
-- Текст на ровной подложке или затемненном фоне, кегль 10–12 pt, межстрочный 1.3–1.4.
+**Back cover (sells like the blurb on the book page):**
+- One-line hook headline → 120–180-word blurb → 1–2 short review quotes / "For fans of X" → author photo/line (optional).
+- Text on an even backing plate or darkened background, 10–12 pt, line spacing 1.3–1.4.
 
-**Корешок:** название + автор (+ логотип издательства), читается сверху вниз (англоязычный стандарт). Не ставить текст ровно в край — корешок может «съехать» на ±0.0625".
+**Spine:** title + author (+ publisher logo), read top to bottom (English-language standard). Do not place text exactly at the edge — the spine may shift by ±0.0625".
 
-### 3.4. YouTube — превью (1280 × 720) и кадр (1920 × 1080)
+### 3.4. YouTube — thumbnail (1280 × 720) and frame (1920 × 1080)
 
-| Параметр | Значение |
+| Parameter | Value |
 | :--- | :--- |
-| Назначение | Превью — главный фактор CTR ролика (буктрейлер, чтение главы, аудиокнига на канале). Кадр — заставка, слайды, фон для статичного видео аудиокниги |
-| Файл | JPG/PNG, превью ≤ 2 МБ ⚠️ (если PNG больше — экспорт в JPG 85–90) |
-| Safe zone | Правый нижний угол (~200×60 px) закрыт таймкодом; нижняя полоса — прогресс-бар просмотренного. Не ставить туда текст |
+| Purpose | The thumbnail is the main CTR factor for the video (book trailer, chapter reading, channel audiobook). The frame — title card, slides, background for a static audiobook video |
+| File | JPG/PNG, thumbnail ≤ 2 MB ⚠️ (if the PNG is larger — export at JPG 85–90) |
+| Safe zone | Bottom-right corner (~200×60 px) covered by the timecode; bottom strip — the watched-progress bar. Do not put text there |
 
-**Что продает на YouTube:**
-- 1 лицо с выраженной эмоцией **или** 1 крупный объект + 2–4 слова текста (не больше).
-- Текст на превью не должен дублировать название ролика — он его дополняет («ВСЯ КНИГА», «ГЛАВА 1», «18+ хоррор»).
-- Высокий контраст и насыщенность: превью смотрят и на тёмном, и на светлом фоне интерфейса.
-- Для аудиокниги: обложка книги слева/справа + крупное «АУДИОКНИГА» + жанровая атмосфера фона.
+**What sells on YouTube:**
+- 1 face with an expressed emotion **or** 1 large object + 2–4 words of text (no more).
+- Thumbnail text should not duplicate the video title — it complements it ("THE WHOLE BOOK", "CHAPTER 1", "18+ HORROR").
+- High contrast and saturation: thumbnails are viewed on both dark and light interface backgrounds.
+- For an audiobook: book cover left/right + large "AUDIOBOOK" + genre atmosphere in the background.
 
-**Чего избегать:** кликбейт, не соответствующий содержанию (снижает удержание и тем самым показы), мелкий текст, логотипы на полэкрана, эффект «коллажа из пяти картинок».
+**What to avoid:** clickbait that does not match the content (lowers retention and thus impressions), small text, half-screen logos, the "collage of five pictures" effect.
 
-### 3.5. Instagram / Facebook — пост 4:5 (1080 × 1350) и квадрат (1080 × 1080)
+### 3.5. Instagram / Facebook — 4:5 post (1080 × 1350) and square (1080 × 1080)
 
-| Параметр | Значение |
+| Parameter | Value |
 | :--- | :--- |
-| Назначение | Анонс книги, цитаты, карусели (превью глав, персонажи), реклама |
-| Обрезка | Сетка профиля Instagram показывает превью в 3:4 ⚠️ (с 2025) — у 4:5 срезаются края по бокам незначительно; держите текст в центральных ~90% |
-| Safe zone | ~60–80 px от краев; для рекламы — оставлять место под подпись внизу |
+| Purpose | Book announcement, quotes, carousels (chapter previews, characters), ads |
+| Cropping | The Instagram profile grid shows the preview at 3:4 ⚠️ (since 2025) — 4:5 loses slightly at the sides; keep text within the central ~90% |
+| Safe zone | ~60–80 px from the edges; for ads — leave room for the caption at the bottom |
 
-**Что работает:**
-- 4:5 занимает больше ленты, чем квадрат, — предпочтительнее для анонса.
-- Мокап книги (eBook на телефоне / бумажная книга в руках / на столе) работает лучше голой обложки.
-- Карусель: 1-й слайд — хук («Если вам понравилась X…»), дальше — цитаты, персонажи, последний — обложка + CTA («Ссылка в профиле»).
-- Цитаты: 1 фраза ≤ 25 слов, крупно, в фирменной палитре обложки.
+**What works:**
+- 4:5 takes more feed space than a square — preferred for announcements.
+- A book mockup (eBook on a phone / paper book in hands / on a table) works better than the bare cover.
+- Carousel: 1st slide — a hook ("If you liked X…"), then quotes, characters, the last — cover + CTA ("Link in profile").
+- Quotes: 1 phrase ≤ 25 words, large, in the cover's signature palette.
 
 ### 3.6. Stories, Reels, TikTok (1080 × 1920)
 
-| Зона | Что там | Рекомендация ⚠️ (цифры источников расходятся) |
+| Zone | What is there | Recommendation ⚠️ (source figures disagree) |
 | :--- | :--- | :--- |
-| Верх | имя аккаунта, прогресс-бар | не ставить важное в верхние ~250 px |
-| Низ | подпись, музыка, CTA (в рекламе) | не ставить важное в нижние ~480–660 px (TikTok больше, чем Instagram) |
-| Справа | лайки, комментарии, репосты | свободная колонка ~120–180 px |
-| Безопасная область | — | примерно центральные **840 × 1100 px** — универсально для обеих площадок |
+| Top | account name, progress bar | do not put anything important in the top ~250 px |
+| Bottom | caption, music, CTA (in ads) | do not put anything important in the bottom ~480–660 px (TikTok more than Instagram) |
+| Right | likes, comments, reposts | free column ~120–180 px |
+| Safe area | — | roughly the central **840 × 1100 px** — universal for both platforms |
 
-**Что работает:** первая секунда/кадр = хук (крупная фраза из книги, вопрос, «POV:»). Обложка — в конце или как «реквизит» в кадре. Текст большими блоками, по 1 фразе на экран. Для «обложки» Reels (превью в сетке) — центральная часть кадра должна выдерживать обрезку до 3:4/1:1.
+**What works:** the first second/frame = a hook (a large phrase from the book, a question, "POV:"). The cover — at the end or as a "prop" in the frame. Text in large blocks, 1 phrase per screen. For the Reels "cover" (grid preview) — the central part of the frame must survive cropping to 3:4/1:1.
 
 ### 3.7. X / Twitter (1600 × 900)
 
-- 1600×900 — картинка для поста (in-stream), 16:9; в ленте показывается целиком. Шапка профиля — отдельный формат 1500×500 (3:1), на мобильных частично закрыта аватаром слева снизу.
-- Что работает: обложка + мокап на нейтральном/жанровом фоне + 1 строка (дата выхода, «уже доступна», цена-акция). Текста меньше, чем в Instagram, — пост и так содержит текст.
-- Файл ≤ 5 МБ ⚠️, JPG/PNG.
+- 1600×900 — in-stream post image, 16:9; shown in full in the feed. The profile header is a separate 1500×500 (3:1) format, partially covered on mobile by the avatar at the bottom left.
+- What works: cover + mockup on a neutral/genre background + 1 line (release date, "out now", price promo). Less text than on Instagram — the post carries text anyway.
+- File ≤ 5 MB ⚠️, JPG/PNG.
 
 ### 3.8. Pinterest (1000 × 1500)
 
-- 2:3 — стандарт; длиннее 1:2.1 обрезается в ленте. ≤ 20 МБ ⚠️.
-- Pinterest — поисковая система: на пине нужен **текстовый оверлей с ключевой фразой** («Темное фэнтези для фанатов…», «Книги, похожие на…»), плюс описание и alt-текст с ключевыми словами.
-- Что работает: мокап книги в атмосферной сцене (кофе, плед, свечи — «эстетика»), подборки («5 книг для осени» с вашей среди них), цитаты на жанровом фоне.
-- Вертикальная композиция: изображение сверху ~60%, текстовый блок снизу; логотип/сайт мелко внизу.
+- 2:3 — the standard; taller than 1:2.1 gets cropped in the feed. ≤ 20 MB ⚠️.
+- Pinterest is a search engine: a pin needs a **text overlay with the key phrase** ("Dark fantasy for fans of…", "Books similar to…"), plus a description and alt text with keywords.
+- What works: a book mockup in an atmospheric scene (coffee, blanket, candles — "aesthetic"), roundups ("5 books for autumn" with yours among them), quotes on a genre background.
+- Vertical composition: image on top ~60%, text block at the bottom; logo/site small at the bottom.
 
 ---
 
-## 4. Жанровые ожидания (что «кричит» жанр)
+## 4. Genre expectations (what the genre "shouts")
 
-| Жанр | Палитра | Шрифт | Изображение | Типичная ошибка |
+| Genre | Palette | Font | Image | Typical mistake |
 | :--- | :--- | :--- | :--- | :--- |
-| Триллер / детектив | темная, высокий контраст, акцент красный/желтый | крупный жирный гротеск, капс | одинокая фигура со спины, город, дорога, дом, туман | слишком «художественно», мелкое название |
-| Хоррор | черный, ржавый, болезненно-зеленый | рваные, «состаренные», конденсированные | один зловещий объект/силуэт, много негатива | перегруз кровью и монстрами |
-| Любовный роман (современный) | пастель или яркие | скрипты + гротеск | пара, иллюстрированные персонажи (тренд) или торс | фото со стока «как у всех» |
-| Романтическое фэнтези (romantasy) | глубокие (бордовый, золото, изумруд) | декоративные засечки, орнамент | символ/объект (кинжал, корона, цветок) или пара, орнамент, фольга-эффект | плоские, без «дорогих» деталей |
-| Эпическое фэнтези | насыщенные, атмосферные | засечки с характером | герой в пейзаже, оружие, замок | шрифт как у фильмов-клише |
-| Научная фантастика | холодные синие/оранжевые, неон | геометрический гротеск, широкий | корабли, планеты, город будущего, фигура в масштабе | 3D-рендер плохого качества |
-| Литературная проза | сдержанная, много воздуха | изящные засечки, типографская обложка | абстракция, минимализм, коллаж | излишняя «жанровость» |
-| Young Adult | яркие, градиенты | модные дисплейные | символ, иллюстрация, лицо крупно | выглядит «по-детски» |
-| Нон-фикшн / self-help | 1–2 ярких цвета на белом/черном | очень крупный жирный гротеск | минимум или иконка, текст = изображение | длинный подзаголовок мелким шрифтом |
+| Thriller / detective | dark, high contrast, red/yellow accent | large bold grotesque, caps | lone figure from behind, city, road, house, fog | too "artsy", small title |
+| Horror | black, rust, sickly green | torn, "aged", condensed | one ominous object/silhouette, lots of negative space | overloaded with blood and monsters |
+| Romance (contemporary) | pastel or bright | scripts + grotesque | couple, illustrated characters (trend) or torso | stock photo "like everyone else's" |
+| Romantic fantasy (romantasy) | deep (burgundy, gold, emerald) | decorative serifs, ornament | symbol/object (dagger, crown, flower) or couple, ornament, foil effect | flat, without "expensive" details |
+| Epic fantasy | rich, atmospheric | serifs with character | hero in a landscape, weapon, castle | movie-cliché font |
+| Science fiction | cold blue/orange, neon | geometric grotesque, wide | ships, planets, future city, figure in scale | low-quality 3D render |
+| Literary prose | restrained, lots of air | elegant serifs, typographic cover | abstraction, minimalism, collage | excessive "genre-ness" |
+| Young Adult | bright, gradients | trendy display fonts | symbol, illustration, face large | looks "childish" |
+| Non-fiction / self-help | 1–2 bright colors on white/black | very large bold grotesque | minimum or an icon, text = image | long subtitle in a fine font |
 
-**Как проверить жанр:** откройте топ-20 бестселлеров своей подкатегории на Amazon, разложите их миниатюры рядом со своей обложкой. Ваша должна выглядеть «своей» в этом ряду, но отличаться 1–2 элементами (цвет акцента, композиция).
+**How to check the genre:** open the top-20 bestsellers of your subcategory on Amazon, lay their thumbnails next to your cover. Yours should look "at home" in that row, yet differ by 1–2 elements (accent color, composition).
 
 ---
 
-## 5. Как адаптировать одну идею под разные пропорции
+## 5. How to adapt one idea to different ratios
 
-**Принцип:** делайте не «картинку», а **набор слоёв** (key visual), из которого собирается любой формат.
+**Principle:** do not make a "picture" but a **set of layers** (key visual) from which any format is assembled.
 
-1. **Мастер-ассет:** иллюстрация/фон с запасом по краям (лучше 4000+ px по каждой стороне, фон дорисовываемый), доминанта — отдельным слоем.
-2. **Текстовые блоки** — отдельными слоями: название (горизонтальная и вертикальная/стековая версии), автор, серия, слоган.
-3. **Правила компоновки:**
+1. **Master asset:** illustration/background with margin at the edges (4000+ px per side preferred, extensible background), the dominant on a separate layer.
+2. **Text blocks** as separate layers: title (horizontal and vertical/stacked versions), author, series, tagline.
+3. **Layout rules:**
 
-| Из → В | Как |
+| From → To | How |
 | :--- | :--- |
-| 1:1.6 (eBook) → 1:1 (аудио) | дорисовать фон по бокам; название — сверху на всю ширину; бейджи не в правом нижнем углу |
-| eBook → 16:9 (YouTube, X) | обложка/мокап на 1/3 ширины + фон из мастер-ассета + 2–4 слова крупно на остальных 2/3 |
-| eBook → 4:5 / 1:1 | мокап книги по центру на атмосферном фоне; текст сверху или снизу |
-| eBook → 9:16 | доминанта в центре, текст в безопасной зоне, верх/низ — продолжение фона |
-| eBook → 2:3 (Pinterest) | почти та же пропорция: обложка/мокап сверху, текстовая плашка с ключевой фразой снизу |
-| eBook → печать | лицевая = eBook-обложка в 300 dpi (1838×2775 для 6×9 с bleed — нужен исходник большего размера!), задняя и корешок — продолжение фона |
+| 1:1.6 (eBook) → 1:1 (audio) | paint the background in at the sides; title — across the top; badges not in the bottom-right corner |
+| eBook → 16:9 (YouTube, X) | cover/mockup at 1/3 of the width + background from the master asset + 2–4 large words on the remaining 2/3 |
+| eBook → 4:5 / 1:1 | book mockup centered on an atmospheric background; text at top or bottom |
+| eBook → 9:16 | dominant centered, text in the safe zone, top/bottom — background continuation |
+| eBook → 2:3 (Pinterest) | nearly the same ratio: cover/mockup on top, text plate with the key phrase below |
+| eBook → print | front = eBook cover at 300 dpi (1838×2775 for 6×9 with bleed — a larger source is needed!), back and spine — background continuation |
 
-4. **Консистентность серии и бренда:** те же шрифты, та же палитра, одинаковое место имени автора на всех книгах серии.
+4. **Series and brand consistency:** same fonts, same palette, the author name in the same place on all books of the series.
 
-> ⚠️ Печатная лицевая сторона больше eBook-обложки: 6×9" + bleed при 300 dpi ≈ 1838 × 2775 px. Исходник 1600×2560 для печати мал — готовьте мастер в высоком разрешении сразу.
+> ⚠️ The print front cover is larger than the eBook cover: 6×9" + bleed at 300 dpi ≈ 1838 × 2775 px. The 1600×2560 source is too small for print — prepare the master at high resolution right away.
 
 ---
 
-## 6. Чек-лист перед загрузкой
+## 6. Pre-upload checklist
 
-**Общий**
-- [ ] Точный размер в пикселях для площадки; пропорция без искажений.
-- [ ] Цвет: sRGB для экрана, CMYK для печати KDP.
-- [ ] Формат и вес файла в пределах лимита (ACX ≤ 8 МБ, YouTube ≤ 2 МБ, KDP eBook < 50 МБ).
-- [ ] Проверка миниатюры: уменьшить до 100–150 px по ширине — название читается, жанр понятен.
-- [ ] Проверка в ч/б (десатурация) — контраст текста и фона сохраняется.
-- [ ] Проверка на белом и черном фоне интерфейса (светлая/темная тема).
-- [ ] Проверка орфографии в названии, имени автора, подзаголовке; совпадение с метаданными.
-- [ ] Права на все изображения и шрифты (коммерческая лицензия); нет водяных знаков, чужих брендов, логотипов.
-- [ ] Нет цен, «бесплатно», ссылок, QR, упоминаний других магазинов (для KDP/ACX).
+**General**
+- [ ] Exact pixel size for the platform; ratio without distortion.
+- [ ] Color: sRGB for screen, CMYK for KDP print.
+- [ ] File format and weight within the limit (ACX ≤ 8 MB, YouTube ≤ 2 MB, KDP eBook < 50 MB).
+- [ ] Thumbnail check: reduce to 100–150 px width — title readable, genre clear.
+- [ ] Check in b/w (desaturation) — text/background contrast preserved.
+- [ ] Check on white and black interface backgrounds (light/dark theme).
+- [ ] Spelling check in title, author name, subtitle; match with the metadata.
+- [ ] Rights to all images and fonts (commercial license); no watermarks, third-party brands, logos.
+- [ ] No prices, "free", links, QR, mentions of other stores (for KDP/ACX).
 
 **eBook (KDP)**
 - [ ] 1600×2560, JPG/TIFF, RGB.
-- [ ] Светлая обложка — с тонкой серой рамкой, чтобы не сливалась с белым фоном.
+- [ ] Light cover — with a thin gray border so it does not blend into the white background.
 
-**Аудиокнига (ACX/Google)**
-- [ ] Ровно квадрат, без полей и рамок; ≥ 2400 px (лучше 3000).
-- [ ] Нижний правый угол свободен от текста (бейдж Audible).
-- [ ] Нет штрихкода, не разворот печатной книги, нет длительности.
+**Audiobook (ACX/Google)**
+- [ ] Exactly square, no margins or borders; ≥ 2400 px (3000 preferred).
+- [ ] Bottom-right corner free of text (Audible badge).
+- [ ] No barcode, not a print wrap, no duration.
 
-**Печать (KDP Paperback)**
-- [ ] Размер из калькулятора/шаблона KDP под **точное** число страниц и **тип бумаги**.
-- [ ] Фон выходит в bleed 0.125" со всех внешних сторон.
-- [ ] Текст ≥ 0.125" от обреза; на корешке — ≥ 0.0625" от сгибов; текст на корешке только при > 79 стр.
-- [ ] Зона штрихкода свободна.
-- [ ] 300 dpi, CMYK, шрифты встроены, прозрачности сведены, без меток обреза и слоя шаблона.
-- [ ] Один PDF, ≤ 40 МБ рекомендовано.
-- [ ] Заказан пробный экземпляр (proof) — цвета на бумаге темнее, чем на экране; поднимайте яркость тёмных сцен.
+**Print (KDP Paperback)**
+- [ ] Size from the KDP calculator/template for the **exact** page count and **paper type**.
+- [ ] Background extends into the 0.125" bleed on all outer sides.
+- [ ] Text ≥ 0.125" from trim; on the spine — ≥ 0.0625" from the folds; spine text only at > 79 pages.
+- [ ] Barcode area free.
+- [ ] 300 dpi, CMYK, fonts embedded, transparencies flattened, no trim marks or template layer.
+- [ ] One PDF, ≤ 40 MB recommended.
+- [ ] Ordered a proof copy — colors on paper are darker than on screen; raise the brightness of dark scenes.
 
-**Соцсети / видео**
-- [ ] Текст в safe zone (9:16 — центр; YouTube — не в правом нижнем углу).
-- [ ] 2–4 слова на превью YouTube, не дублирует заголовок ролика.
-- [ ] Pinterest: текстовый оверлей с ключевыми словами + описание + alt-текст.
+**Social networks / video**
+- [ ] Text in the safe zone (9:16 — center; YouTube — not in the bottom-right corner).
+- [ ] 2–4 words on the YouTube thumbnail, not duplicating the video title.
+- [ ] Pinterest: text overlay with keywords + description + alt text.
 
 ---
 
-## 7. A/B-тестирование
+## 7. A/B testing
 
-| Где | Инструмент | Что измерять | Как |
+| Where | Tool | What to measure | How |
 | :--- | :--- | :--- | :--- |
-| Amazon KDP | Встроенного A/B для обложек у KDP нет — используйте Amazon Ads + последовательную смену | CTR рекламы (показы → клики), конверсия страницы (клики → продажи/KENP) | Две кампании с одинаковыми ключами и ставками, разные периоды/книги; или смена обложки на 2–4 недели при стабильной рекламе |
-| Amazon (бренд-авторы) | Manage Your Experiments (A+ Content, заголовок, изображения) — доступно не всем аккаунтам, проверьте | конверсия | Если доступно — самый чистый тест |
-| Facebook / Instagram Ads | A/B-тест в Ads Manager | CTR ссылки, CPC, стоимость продажи | Одна аудитория, один текст, отличается **только** креатив; бюджет ≥ 50–100 кликов на вариант |
-| YouTube | «Test & Compare» в YouTube Studio (до 3 превью) | доля времени просмотра (watch time share) | Встроенный тест, ждать завершения |
-| Pinterest | несколько пинов на одну ссылку | клики по ссылке, сохранения | 3–5 вариантов дизайна одного пина |
-| До публикации | опрос (PickFu и аналоги, читательская рассылка, жанровые сообщества) | выбор + комментарии «почему» | Показывать в миниатюре рядом с конкурентами, а не в полном размере |
+| Amazon KDP | KDP has no built-in cover A/B — use Amazon Ads + sequential swapping | Ad CTR (impressions → clicks), page conversion (clicks → sales/KENP) | Two campaigns with identical keywords and bids, different periods/books; or swap the cover for 2–4 weeks with stable advertising |
+| Amazon (brand authors) | Manage Your Experiments (A+ Content, headline, images) — not available to all accounts, check | conversion | If available — the cleanest test |
+| Facebook / Instagram Ads | A/B test in Ads Manager | link CTR, CPC, cost per sale | One audience, one copy, **only** the creative differs; budget ≥ 50–100 clicks per variant |
+| YouTube | "Test & Compare" in YouTube Studio (up to 3 thumbnails) | watch time share | Built-in test, wait for completion |
+| Pinterest | several pins for one link | link clicks, saves | 3–5 design variants of one pin |
+| Before publication | a poll (PickFu and similar, reader newsletter, genre communities) | choice + "why" comments | Show at thumbnail size next to competitors, not at full size |
 
-**Правила:**
-- Меняйте **одну переменную** за раз (фон / шрифт названия / цвет акцента / доминанта).
-- Тестируйте сначала крупные различия (концепция), затем мелкие (оттенок, кегль).
-- Минимум ~100 кликов или ~1000 показов на вариант до выводов; меньшие выборки — шум.
-- Учитывайте сезонность и акции: не сравнивайте неделю скидки с обычной неделей.
-- Обложка + аннотация + цена работают вместе: если CTR высокий, а продаж нет — проблема в аннотации/цене/отзывах, а не в обложке.
-
----
-
-## 7.1. Встроенные инструменты NovelGenerator Cover Studio
-
-В генераторе NovelGenerator встроен автономный рабочий процесс создания и проверки обложек (этап 4):
-
-### Пошаговый процесс (3 вкладки):
-1. **1. Art & Realism (Картинка и Реализм)**:
-   - **Генерация или загрузка мастера 2:3 4K** без текста с интерактивным выбором фокальной точки кадрирования.
-   - **De-Plastic & CodeFormer**: удаление эффекта «пластиковой кукольной кожи» ИИ-диффузии. Нейросеть CodeFormer (ONNX на Apple Silicon CoreML/MPS) восстанавливает поры кожи, микрорельеф и четкость глаз с регулируемой точностью (*fidelity*).
-   - **35мм пленочное зерно**: разделение частот и наложение двухмасштабного кинематографичного зерна с компрессией восковых пересветов. Кнопка *Compare Original* позволяет мгновенно оценить разницу до и после реставрации.
-
-2. **2. Typography & 3D (Текст и 3D-глубина)**:
-   - **Smart Art Director**: сканирует освещение и негативное пространство арта, автоматически предлагая гармоничную палитру и расположение.
-   - **Жанровые пресеты стилей**: мгновенная стилизация шрифта и теней.
-   - **3D Depth Typography (`Depth-Anything-V2`)**: нейросеть глубины строит карту дистанций и заводит заголовок книги за передние объекты (плечи персонажа, деревья, арки) с тонким порогом среза маски.
-   - **YouTube 16:9 композиция**: верстка *Editorial Left* со значком книги («FULL AUDIOBOOK», «ПРЕМЬЕРА») и защита правой нижней зоны таймкода.
-
-3. **3. Review & Export (Проверка и Экспорт)**:
-   - **Aesthetic & CTR Scorer (`cafe_aesthetic`)**: автоматическая оценка эстетики от 0 до 10, замер контраста и читаемости на смартфонах с текстовыми рекомендациями.
-   - **Симулятор мобильной ленты YouTube**: просмотр миниатюры в масштабе реального экрана смартфона с таймкодом и аватаром канала.
-   - **YouTube Studio A/B/C Pack**: генерация 3 контрастных архетипов обложки (Amber, Crimson, Gold) для нативного сплит-теста в YouTube Studio Test & Compare.
-   - **Экспорт 14 форматов**: скачивание отдельных файлов или единого `.zip` для Amazon KDP eBook, ACX Audible, соцсетей и 300 DPI печатных разворотов KDP Paperback.
+**Rules:**
+- Change **one variable** at a time (background / title font / accent color / dominant).
+- Test large differences first (concept), then small ones (shade, size).
+- Minimum ~100 clicks or ~1000 impressions per variant before conclusions; smaller samples are noise.
+- Account for seasonality and promotions: do not compare a discount week with a regular one.
+- Cover + blurb + price work together: if CTR is high but sales are absent, the problem is in the blurb/price/reviews, not the cover.
 
 ---
 
-## 8. Краткие выводы по формату
+## 7.1. Built-in tools of the NovelGenerator Cover Studio
 
-| Формат | Одна фраза |
+The NovelGenerator generator embeds a self-contained cover creation and verification workflow (stage 4):
+
+### Step-by-step process (3 tabs):
+1. **1. Art & Realism**:
+   - **Generate or upload a 2:3 4K master** without text, with an interactive focal-point cropping choice.
+   - **De-Plastic & CodeFormer**: removal of the AI-diffusion "plastic doll skin" effect. The CodeFormer neural network (ONNX on Apple Silicon CoreML/MPS) restores skin pores, micro-relief and eye sharpness with adjustable accuracy (*fidelity*).
+   - **35mm film grain**: frequency separation and overlay of dual-scale cinematic grain with compression of waxy highlights. The *Compare Original* button lets you instantly assess the before/after restoration difference.
+
+2. **2. Typography & 3D**:
+   - **Smart Art Director**: scans the art's lighting and negative space, automatically suggesting a harmonious palette and placement.
+   - **Genre style presets**: instant font and shadow stylization.
+   - **3D Depth Typography (`Depth-Anything-V2`)**: the depth neural network builds a distance map and places the book title behind foreground objects (character shoulders, trees, arches) with a fine mask cut threshold.
+   - **YouTube 16:9 composition**: *Editorial Left* layout with a book badge ("FULL AUDIOBOOK", "PREMIERE") and protection of the bottom-right timecode zone.
+
+3. **3. Review & Export**:
+   - **Aesthetic & CTR Scorer (`cafe_aesthetic`)**: automatic aesthetic score from 0 to 10, contrast and smartphone legibility measurement with text recommendations.
+   - **YouTube mobile feed simulator**: view the thumbnail at real smartphone screen scale with timecode and channel avatar.
+   - **YouTube Studio A/B/C Pack**: generation of 3 contrasting cover archetypes (Amber, Crimson, Gold) for the native split test in YouTube Studio Test & Compare.
+   - **Export of 14 formats**: download individual files or a single `.zip` for Amazon KDP eBook, ACX Audible, social networks and 300 DPI KDP Paperback print wraps.
+
+---
+
+## 8. Format takeaways in one phrase
+
+| Format | One phrase |
 | :--- | :--- |
-| eBook KDP | Жанр + название, читаемые при 100 px; RGB JPG 1600×2560 |
-| ACX/Audible | Пересобранный (не обрезанный) квадрат 3000×3000, ≤ 8 МБ, правый нижний угол свободен |
-| Google Play аудио | Тот же квадрат, что для ACX |
-| KDP Paperback | Шаблон KDP под точное число страниц и бумагу, CMYK, 300 dpi, bleed, safe zone, пробный экземпляр |
-| YouTube | Лицо/объект + 2–4 слова, контраст, ничего в правом нижнем углу |
-| Instagram/Facebook | 4:5, мокап книги, карусели с хуком на первом слайде |
-| Stories/Reels/TikTok | Хук в первую секунду, весь текст в центре кадра |
-| X | 16:9 мокап + 1 строка; шапка профиля — отдельный 1500×500 |
-| Pinterest | 2:3, текстовый оверлей с ключевыми словами, «эстетичный» мокап |
+| eBook KDP | Genre + title readable at 100 px; RGB JPG 1600×2560 |
+| ACX/Audible | Rebuilt (not cropped) square 3000×3000, ≤ 8 MB, bottom-right corner free |
+| Google Play audio | The same square as for ACX |
+| KDP Paperback | KDP template for the exact page count and paper, CMYK, 300 dpi, bleed, safe zone, proof copy |
+| YouTube | Face/object + 2–4 words, contrast, nothing in the bottom-right corner |
+| Instagram/Facebook | 4:5, book mockup, carousels with a hook on the first slide |
+| Stories/Reels/TikTok | Hook in the first second, all text in the center of the frame |
+| X | 16:9 mockup + 1 line; profile header — separate 1500×500 |
+| Pinterest | 2:3, text overlay with keywords, "aesthetic" mockup |
 
 ---
 
-## 9. Официальные источники
+## 9. Official sources
 
-**Проверено при составлении:**
+**Checked when compiling:**
 - Amazon KDP — eBook cover: <https://kdp.amazon.com/en_US/help/topic/G200645690>
 - Amazon KDP — paperback/hardcover cover (bleed, spine, PDF, CMYK): <https://kdp.amazon.com/en_US/help/topic/G201953020>
 - Amazon KDP — trim size, bleed, margins: <https://kdp.amazon.com/help/topic/G201834560>
-- Amazon KDP — cover calculator и шаблоны: <https://kdp.amazon.com/cover-calculator>
+- Amazon KDP — cover calculator and templates: <https://kdp.amazon.com/cover-calculator>
 - ACX — cover art requirements: <https://help.acx.com/s/article/cover-art-requirements>
 - Google Play Books Partner — book file guidelines: <https://support.google.com/books/partner/answer/3424254>
 
-**Сверить перед загрузкой (в этом документе — по сторонним справочникам):**
+**Verify before uploading (in this document — from third-party references):**
 - YouTube — custom thumbnails: <https://support.google.com/youtube/answer/72431>
 - YouTube — Test & Compare: <https://support.google.com/youtube/answer/13861714>
-- Meta (Instagram/Facebook) — Ads Guide со спецификациями и safe zones: <https://www.facebook.com/business/ads-guide>
-- TikTok — In-Feed Ads specs и шаблон safe zone: <https://ads.tiktok.com/help/>
+- Meta (Instagram/Facebook) — Ads Guide with specs and safe zones: <https://www.facebook.com/business/ads-guide>
+- TikTok — In-Feed Ads specs and safe-zone template: <https://ads.tiktok.com/help/>
 - X — media best practices: <https://developer.x.com/en/docs/x-api/v1/media/upload-media/uploading-media/media-best-practices>
-- Pinterest — product/ad specs: <https://business.pinterest.com/creative-best-practices/> и <https://help.pinterest.com/en/business/article/pinterest-product-specs>
+- Pinterest — product/ad specs: <https://business.pinterest.com/creative-best-practices/> and <https://help.pinterest.com/en/business/article/pinterest-product-specs>
 
-**Сторонние справочники, использованные для соцсетей (не первоисточник):** thumbnailtest.com (YouTube), metricool.com и linearity.io (X), recurpost.com и help.hopperhq.com (Instagram grid), postfa.st и ayrshare.com (Pinterest), socialync.io и houseofmarketers.com (safe zones 9:16).
+**Third-party references used for social networks (not the primary source):** thumbnailtest.com (YouTube), metricool.com and linearity.io (X), recurpost.com and help.hopperhq.com (Instagram grid), postfa.st and ayrshare.com (Pinterest), socialync.io and houseofmarketers.com (9:16 safe zones).

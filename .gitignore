@@ -44,6 +44,9 @@ public/models/
 # Local automatic project backups
 autosaves/
 
+# Local documentation backups (pre-translation originals of the .md files)
+*.md.backup
+
 # Section 5, the audio studio (Drama 3): local only, not published. The app loads it when these files are here.
 components/AudioStudio.tsx
 services/audioDevPlugin.ts
