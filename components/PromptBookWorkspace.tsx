@@ -73,6 +73,20 @@ export default function PromptBookWorkspace({value,busy,label,error,onContinue,o
  const review=value.reviews?.at(-1);
  const reviewDraftChanged=!!review&&review.chapters.some(n=>dirty[n]);
  const [checking,setChecking]=useState(false),[fixing,setFixing]=useState<number|null>(null),[writing,setWriting]=useState(false);
+ const [fixAll,setFixAll]=useState(false),[fixRound,setFixRound]=useState(0),[fixNote,setFixNote]=useState<string|null>(null);
+ const fixRunning=React.useRef(false);
+ // A new review replaces any note: it came from a manual review or a fix, not from the "Fix all" run.
+ useEffect(()=>{setFixNote(null);},[review?.createdAt]);
+ // "Fix all" walks the reviews: every fix ends with a verification review, so the loop always reads the newest one and fixes its first issue.
+ useEffect(()=>{
+  if(!fixAll||fixRunning.current)return;
+  if(!review||!onFix){setFixAll(false);return;}
+  if(busy||unsaved||!reviewIsCurrent(value,review))return;
+  if(review.findings.length===0){setFixAll(false);setFixNote('Fix all finished: the newest review found no supported contradictions.');return;}
+  if(fixRound>=10){setFixAll(false);setFixNote(`Fix all stopped after ${fixRound} rounds — the newest review still shows ${review.findings.length} issue(s). Fix them one by one or edit the prompts.`);return;}
+  fixRunning.current=true;setFixing(0);
+  (async()=>{try{await onFix(review.createdAt,0);}finally{fixRunning.current=false;setFixing(null);setFixRound(r=>r+1);}})();
+ },[fixAll,review,review?.createdAt,busy,unsaved,value,fixRound,onFix]);
  const [view,setView]=useState<PromptWorkspaceStage>(value.workspaceStage||'prompts');
  useEffect(()=>{if(value.workspaceStage)setView(value.workspaceStage);},[value.workspaceStage]);
  const changeView=(next:PromptWorkspaceStage)=>{setView(next);if(next==='story'&&active==='plan')setActive(1);onStageChange?.(next);};
@@ -140,7 +154,13 @@ export default function PromptBookWorkspace({value,busy,label,error,onContinue,o
   </div>
   {!editableStory&&view!=='editing'&&<p className="text-xs text-zinc-500">Editing unlocks after all chapters are written.</p>}
   {editorDirty&&<p className="text-xs text-amber-200 bg-amber-950/40 border border-amber-900/60 px-3 py-1.5 rounded">Save or cancel manuscript changes before switching stages.</p>}
-  {!storyCurrent&&<p className="text-sm text-amber-200 bg-amber-950/40 border border-amber-900/60 px-3 py-1.5 rounded">Prompts or writing style used by the saved story have changed. Reset the project to generate a fresh story from the updated prompts, or continue editing the current draft.</p>}
+  {!storyCurrent&&<div className="text-sm text-amber-200 bg-amber-950/40 border border-amber-900/60 px-3 py-1.5 rounded flex flex-wrap items-center justify-between gap-2.5">
+  <span>Prompts or writing style used by the saved story have changed. Generate a fresh story from the updated prompts, continue editing the current draft, or close the book.</span>
+  <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+  {onGenerateStory&&<button className={`${button} shrink-0`} disabled={busy||unsaved||!promptsReady(value)||styleNeedsGeneration(value)} title="The current draft is archived in the story's history; a new story is written from the updated prompts." onClick={async()=>{changeView('story');setActive(1);setWriting(true);try{await onGenerateStory(true);}finally{setWriting(false);}}}>Generate fresh story</button>}
+  {onReset&&<button className={`${button} shrink-0`} disabled={busy||unsaved} title="Close this book; its files stay in Documents/NovelGenerator, and it opens again from the Library." onClick={onReset}>Close book</button>}
+  </div>
+ </div>}
   {error&&<p role="alert" className="rounded border border-red-900 p-2.5 text-xs text-red-300 whitespace-pre-wrap">{error}</p>}
   {!ready&&<div className="rounded border border-amber-900/50 p-3 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
    <span>{value.prompts.some(p=>p.sourceRevision!==value.revision)?'Outline changed. Existing prompts are outdated; regeneration will replace them, including manual edits.':'Completed steps will be preserved when you continue.'}</span>
@@ -178,7 +198,7 @@ export default function PromptBookWorkspace({value,busy,label,error,onContinue,o
      <p className="text-xs text-zinc-400">Selected: {selected.length}. Other full prompts are excluded. The model receives the shared outline as context. Select at least two chapters to compare.</p>
      {unsaved&&<p className="text-xs text-amber-200">Save or discard your changes before starting a review.</p>}
      <button className={`${button} w-full`} disabled={busy||unsaved||selected.length<2||!onCheck} onClick={async()=>{setChecking(true);try{await onCheck?.(selected);}finally{setChecking(false);}}}>{checking?'Checking consistency…':busy?'Running…':'Review selected prompts'}</button>
-     {review&&<div aria-label="Review result" className="space-y-3 text-xs"><p className={reviewIsCurrent(value,review)?'text-emerald-300':'text-amber-200'}>{reviewDraftChanged?'Unsaved changes — this review covers the saved version':reviewIsCurrent(value,review)?'Review is current':'Review is outdated — prompts or outline changed'}</p><p className="text-zinc-500">Chapters: {review.chapters.join(', ')} · {new Date(review.createdAt).toLocaleString('en')}</p><p className="whitespace-pre-wrap">{review.summary}</p>{review.findings.length===0&&<p>No supported contradictions were found in this selection.</p>}{review.findings.map((f,i)=><details key={i} className="border-t border-zinc-800 pt-2"><summary className="cursor-pointer">{f.severity==='major'?'Major issue':'Minor issue'}: {f.description}</summary><div className="space-y-2 mt-2">{f.evidence.map((e,j)=><button key={j} className="block text-left text-zinc-400" onClick={()=>setActive(e.chapter)}>Chapter {e.chapter}: «{e.quote}»</button>)}<p>{f.suggestion}</p><button className={button} disabled={busy||unsaved||!reviewIsCurrent(value,review)||!onFix} onClick={async()=>{setFixing(i);try{await onFix?.(review.createdAt,i);}finally{setFixing(null);}}}>{fixing===i?'Fixing and verifying…':'Fix issue'}</button></div></details>)}</div>}
+     {review&&<div aria-label="Review result" className="space-y-3 text-xs"><p className={reviewIsCurrent(value,review)?'text-emerald-300':'text-amber-200'}>{reviewDraftChanged?'Unsaved changes — this review covers the saved version':reviewIsCurrent(value,review)?'Review is current':'Review is outdated — prompts or outline changed'}</p><p className="text-zinc-500">Chapters: {review.chapters.join(', ')} · {new Date(review.createdAt).toLocaleString('en')}</p><p className="whitespace-pre-wrap">{review.summary}</p>{review.findings.length===0&&<p>No supported contradictions were found in this selection.</p>}{fixAll&&<p className="text-amber-200" role="status">{busy?`Fix all — round ${fixRound+1} of up to 10: correcting the first issue, then running a verification review…`:`Fix all — round ${fixRound+1} of up to 10: ${review.findings.length} issue(s) in this review; starting the next correction…`}</p>}{fixNote&&<p className={fixNote.startsWith('Fix all finished')?'text-emerald-300':'text-amber-200'} role="status">{fixNote}</p>}{review.findings.map((f,i)=><div key={i} className="border-t border-zinc-800 pt-2 flex items-start gap-2"><details className="flex-1 min-w-0"><summary className="cursor-pointer">{f.severity==='major'?'Major issue':'Minor issue'}: {f.description}</summary><div className="space-y-2 mt-2">{f.evidence.map((e,j)=><button key={j} className="block text-left text-zinc-400" onClick={()=>setActive(e.chapter)}>Chapter {e.chapter}: «{e.quote}»</button>)}<p>{f.suggestion}</p></div></details><button className={`${button} shrink-0`} disabled={busy||unsaved||!reviewIsCurrent(value,review)||!onFix||fixAll} title={busy?'Another operation is running.':unsaved?'Save or discard your changes first.':!reviewIsCurrent(value,review)?'The review is outdated — run it again.':'Correct this issue in the prompts, then verify with a new review.'} onClick={async()=>{setFixing(i);try{await onFix?.(review.createdAt,i);}finally{setFixing(null);}}}>{fixing===i?'Fixing…':'Fix issue'}</button></div>)}{review.findings.length>0&&<button className={`${button} w-full`} disabled={busy||unsaved||!reviewIsCurrent(value,review)||!onFix} title={fixAll?'Stop the automatic fixes':'Correct each issue in turn; every correction ends with a verification review.'} onClick={()=>{setFixRound(0);setFixNote(null);setFixAll(a=>!a);}}>{fixAll?'Stop fixing':'Fix all findings'}</button>}</div>}
     </div>
    </div>
   </aside>

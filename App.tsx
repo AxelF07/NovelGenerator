@@ -104,7 +104,7 @@ const App: React.FC = () => {
   /** True when the person went ahead with the reset. */
   const handleReset = (): boolean => {
     if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
-      const confirmed = window.confirm('Reset this project? The open book is closed; its files stay in Documents/NovelGenerator and it opens again from the Library.');
+      const confirmed = window.confirm('Close this project? Its files stay in Documents/NovelGenerator, and the book opens again from the Library.');
       if (!confirmed) return false;
     }
     resetGenerator();

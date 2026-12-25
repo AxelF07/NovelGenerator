@@ -170,8 +170,8 @@ const ProjectLibrary: React.FC<ProjectLibraryProps> = ({ currentTitle, busy, onO
             className="group flex flex-1 flex-col items-center justify-center gap-2 rounded-sm border border-dashed border-zinc-700 bg-zinc-900/30 transition-all duration-300 enabled:hover:-translate-y-0.5 enabled:hover:border-zinc-500 enabled:hover:bg-zinc-900/60 disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-700 text-lg text-zinc-400 transition-colors group-enabled:group-hover:border-zinc-500 group-enabled:group-hover:text-zinc-100" aria-hidden="true">↺</span>
-            <span className="text-xs font-medium text-zinc-300 group-enabled:group-hover:text-zinc-100">Reset project</span>
-            <span className="text-[11px] text-zinc-600">{onReset ? 'Close the open book' : 'No book is open'}</span>
+            <span className="text-xs font-medium text-zinc-300 group-enabled:group-hover:text-zinc-100">Close book</span>
+            <span className="text-[11px] text-zinc-600">{onReset ? 'Its files stay in Documents/NovelGenerator' : 'No book is open'}</span>
           </button>
         </div>
 

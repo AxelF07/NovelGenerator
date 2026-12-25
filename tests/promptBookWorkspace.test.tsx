@@ -4,6 +4,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import UserInput from '../components/UserInput';
 import PromptBookWorkspace from '../components/PromptBookWorkspace';
 import type {PromptBook} from '../utils/novel/promptBook';
+import {reviewSignature} from '../utils/novel/promptBook/review';
 it('main-page planning mode offers prompt preparation without reader controls and accepts 3000 words',()=>{
  const html=renderToStaticMarkup(<UserInput planningOnly bookTitle="My title" setBookTitle={vi.fn()} storyPremise="A missing log" setStoryPremise={vi.fn()} numChapters={4} setNumChapters={vi.fn()} genre="thriller" setGenre={vi.fn()} storySettings={{targetWordsPerChapter:3000}} setStorySettings={vi.fn()} onSubmit={vi.fn()} isLoading={false}/>);
  expect(html).not.toMatch(/[А-Яа-яЁё]/);expect(html).toContain('Writing style');expect(html).toContain('Style instructions');expect(html).toContain('Prose samples');expect(html).toContain('Create outline and chapter prompts');expect(html).not.toContain('Reader model');expect(html).not.toContain('Watch live in studio');expect(html).toContain('step="1"');expect(html).toContain('value="My title"');
@@ -12,6 +13,26 @@ it('a changed plan exposes stale prompts and disables their combined download',(
  const state:PromptBook={version:1,brief:{input:{premise:'A log',chapter_count:4,target_total_words:12000,genre:'thriller',author_requirements:'past'},settings:{}},phase:'prompts',revision:2,prompts:[{chapter:1,title:'One',system:'Rules',prompt:'Draft this',sourceRevision:1}],updatedAt:''};
  const html=renderToStaticMarkup(<PromptBookWorkspace value={state} busy={false} onContinue={vi.fn()} onSaveBlueprint={vi.fn()} onSavePrompt={vi.fn()} onExport={vi.fn()} onSettings={vi.fn()}/>);
  expect(html).toContain('Outline changed');expect(html).toContain('Outdated after outline change');expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Download all prompts/);
+});
+it('a stale story banner offers a fresh-story button and a close-book button',()=>{
+ const state:PromptBook={version:1,brief:{input:{premise:'A log',chapter_count:1,target_total_words:1200,genre:'thriller',author_requirements:''},settings:{}},phase:'ready',revision:2,prompts:[{chapter:1,title:'One',system:'Rules',prompt:'Draft this',sourceRevision:2}],updatedAt:'',story:{revision:1,chapters:[{chapter:1,title:'One',text:'Old prose.',system:'Rules',prompt:'Draft this',createdAt:''}]}};
+ const html=renderToStaticMarkup(<PromptBookWorkspace value={state} busy={false} onContinue={vi.fn()} onSaveBlueprint={vi.fn()} onSavePrompt={vi.fn()} onExport={vi.fn()} onSettings={vi.fn()} onGenerateStory={vi.fn()} onReset={vi.fn()}/>);
+ expect(html).toContain('used by the saved story have changed');
+ expect(html).toContain('Generate fresh story');
+ // The banner also offers closing the book, beside the fresh-story button.
+ expect(html).toContain('>Close book</button>');
+ expect(html).not.toContain('Reset the project');
+});
+it('the review results keep a visible Fix issue button per finding and offer Fix all',()=>{
+ const state:PromptBook={version:1,brief:{input:{premise:'A log',chapter_count:2,target_total_words:2400,genre:'thriller',author_requirements:''},settings:{}},phase:'ready',revision:1,prompts:[1,2].map(chapter=>({chapter,title:`Title ${chapter}`,system:'Rules',prompt:'Draft this',sourceRevision:1})),updatedAt:''};
+ state.reviews=[{createdAt:'2026-12-25T00:00:00Z',chapters:[1,2],signature:reviewSignature(state,[1,2]),summary:'Two contradictions.',findings:[{severity:'major',description:'The key appears twice.',evidence:[{chapter:1,source:'prompt',quote:'the key'}],suggestion:'Remove one mention.'},{severity:'minor',description:'Timing gap.',evidence:[{chapter:2,source:'prompt',quote:'an hour'}],suggestion:'Align the timing.'}]}];
+ const html=renderToStaticMarkup(<PromptBookWorkspace value={state} busy={false} onContinue={vi.fn()} onSaveBlueprint={vi.fn()} onSavePrompt={vi.fn()} onExport={vi.fn()} onSettings={vi.fn()} onCheck={vi.fn()} onFix={vi.fn()}/>);
+ // The Fix buttons sit beside the findings, visible without opening the details, and are enabled while the review is current.
+ expect(html.match(/>Fix issue</g)?.length).toBe(2);
+ expect(html).toContain('>Fix all findings</button>');
+ expect(html).not.toMatch(/disabled=""[^>]*>Fix issue</);
+ expect(html).not.toMatch(/disabled=""[^>]*>Fix all findings/);
+ expect(html).toContain('Review is current');
 });
 it('orders chapter navigation and puts the optional review result in the left sidebar',()=>{
  const state:PromptBook={version:1,brief:{input:{premise:'Story',chapter_count:2,target_total_words:6000,genre:'thriller',author_requirements:''},settings:{}},phase:'ready',revision:1,prompts:[2,1].map(chapter=>({chapter,title:`Title ${chapter}`,system:'Rules',prompt:'A full prompt',sourceRevision:1})),updatedAt:'',reviews:[{createdAt:'2026-10-17T00:00:00Z',chapters:[1,2],signature:'old',summary:'Only these two chapters were checked',findings:[]}]};
