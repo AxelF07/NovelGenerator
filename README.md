@@ -25,6 +25,23 @@ NovelGenerator turns a premise into a manuscript using the 2-layer Craft 2.0 Eng
   - **Cover Artwork & Imprint**: Drag-and-drop cover uploads with automatic persistence, ISBNs, and publishing colophon metadata.
   - **Publishing-Grade Exports**: Fully validated EPUB 3.0 (with embedded cover and semantic TOC) and print-ready PDF (full-bleed cover, flush-left colophon, automatic TOC with dot leaders, and repeating `thead`/`tfoot` page margin spacers).
 
+## What's New in This Fork
+
+- **Reasoning can be turned off** — models answer directly without a reasoning
+  trace: a Qwen3-style soft switch (`/no_think`) is added when needed, and leftover
+  reasoning traces are stripped from the answer (`813b6b5`).
+- **LM Studio 400-error fix** — thinking-off fields are sent together, and on a
+  400/422 the server-refused field (named, or unnamed vLLM-style) is dropped and
+  the request retried, so LM Studio no longer rejects the call (`813b6b5`).
+- **Book language selection** — chosen language applied to planning, craft prompts
+  and ebook metadata (`0462b7e`).
+- **Reopenable project settings** — an existing book reopens its settings as a
+  "0. Setup" stage (`876bcb0`).
+- **Setup form layout** — centered and widened, genre dropdown wraps its options
+  (`5afe391`).
+- **Docs & housekeeping** — planning, cover and studio docs updated;
+  `*.md.backup` gitignored (`6a2d3f7`).
+
 ## Run it
 
 ```bash
