@@ -69,9 +69,4 @@ covers/
 backups/
 издания/
 
-# Personal analysis report (mentions book titles and the commit email)
-RAPPORT_ANALYSE.md
-
-# Local-only privacy guard: the pre-push hook lives here and is set via
-# `git config core.hooksPath .githooks`; it is not meant for GitHub.
 .githooks/

@@ -39,6 +39,12 @@ NovelGenerator turns a premise into a manuscript using the 2-layer Craft 2.0 Eng
   "0. Setup" stage (`876bcb0`).
 - **Setup form layout** — centered and widened, genre dropdown wraps its options
   (`5afe391`).
+- **Revision Fix-all loop & Close book** — the stale-story banner offers a
+  one-click "Fix all" that rewrites every out-of-date chapter, and a "Close
+  book" action; "Reset" is renamed to "Close book" (`bafacd7`).
+- **English UI and saved file names** — labels, book folders and saved files
+  are English (`manuscripts/`, `covers/`, `editions/`, `plan/`, `backups/`);
+  existing books migrate their folders automatically on first save (`bed3cc4`).
 - **Docs & housekeeping** — planning, cover and studio docs updated;
   `*.md.backup` gitignored (`6a2d3f7`).
 
