@@ -1,13 +1,13 @@
 /**
- * The cover studio in the book's обложки/ folder: "студия обложек.json" holds everything but the pictures,
- * each master picture sits beside it as "мастер <date>.png" with its prompt, its original before enhancing
+ * The cover studio in the book's covers/ folder: "cover studio.json" holds everything but the pictures,
+ * each master picture sits beside it as "master <date>.png" with its prompt, its original before enhancing
  * and its depth mask, and the current covers and YouTube A/B/C thumbnails are kept as JPEGs a person can open.
  * Every file here is replaced in place, so the folder always shows the studio as it was last left.
  */
 import { saveToBookFolder } from '../saveToBookFolder';
 import type { CoverMaster, CoverStudioState } from './coverStore';
 
-export const STUDIO_LABEL = 'студия обложек';
+export const STUDIO_LABEL = 'cover studio';
 export const STUDIO_FILE = `${STUDIO_LABEL}.json`;
 
 /** "2026-10-17 15.40.07": seconds too, so two pictures made in one minute keep their own files. */
@@ -21,8 +21,8 @@ export const imageExt = (blob: Blob) => blob.type === 'image/jpeg' ? 'jpg' : blo
 
 /** The labels of a master's files: the picture, its prompt, its original and its depth mask. */
 export function masterLabels(m: Pick<CoverMaster, 'createdAt'>) {
-  const label = `мастер ${masterStamp(m.createdAt)}`;
-  return { picture: label, prompt: `${label} — промпт`, original: `${label} — оригинал`, depth: `${label} — глубина` };
+  const label = `master ${masterStamp(m.createdAt)}`;
+  return { picture: label, prompt: `${label} — prompt`, original: `${label} — original`, depth: `${label} — depth` };
 }
 
 export interface StudioManifest extends Omit<CoverStudioState, 'masters'> {

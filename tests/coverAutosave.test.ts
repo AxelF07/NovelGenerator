@@ -12,7 +12,7 @@ import { DEFAULT_STYLE } from '../utils/cover/formats';
 import type { CoverStudioState } from '../utils/cover/coverStore';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-const TITLE = 'Пикник на обочине';
+const TITLE = 'Roadside Picnic';
 
 describe('cover studio autosave in the book folder', () => {
   let root = '';
@@ -47,14 +47,14 @@ describe('cover studio autosave in the book folder', () => {
     await rm(root, { recursive: true, force: true });
   });
 
-  const coversDir = () => path.join(root, 'Documents', 'NovelGenerator', TITLE, 'обложки');
+  const coversDir = () => path.join(root, 'Documents', 'NovelGenerator', TITLE, 'covers');
 
   it('writes the studio state beside its pictures and brings all of it back', async () => {
     const createdAt = new Date(2026, 9, 17, 15, 40, 7).getTime();
     const master = { id: 'master_1', blob: new Blob([PNG], { type: 'image/png' }), original: new Blob([PNG, PNG], { type: 'image/png' }), depth: new Blob([PNG], { type: 'image/png' }), prompt: 'A window in a hotel room.', model: 'gemini-3-pro-image', createdAt };
     const state: CoverStudioState = {
       description: 'A window', model: 'gemini-3-pro-image', masters: [master], selected: 'master_1', focus: { x: 0.3, y: 0.7 },
-      text: { title: TITLE, author: 'Стругацкие', tagline: 'Счастье для всех' },
+      text: { title: TITLE, author: 'Strugatsky', tagline: 'Happiness for all' },
       style: { ...DEFAULT_STYLE, youtubeLayout: 'classic', color: '#ef4444' },
       heroFormat: 'yt_thumb', savedAt: 1_700_000_000_000,
     };
@@ -68,7 +68,7 @@ describe('cover studio autosave in the book folder', () => {
     expect(await saveStudioManifest(TITLE, state)).toBe(true); // Replaced in place, never "(2)".
 
     expect((await readdir(coversDir())).sort()).toEqual([
-      'мастер 2026-10-17 15.40.07 — глубина.png', 'мастер 2026-10-17 15.40.07 — оригинал.png', 'мастер 2026-10-17 15.40.07.png', STUDIO_FILE,
+      'master 2026-10-17 15.40.07 — depth.png', 'master 2026-10-17 15.40.07 — original.png', 'master 2026-10-17 15.40.07.png', STUDIO_FILE,
     ].sort());
     const manifest = JSON.parse(await readFile(path.join(coversDir(), STUDIO_FILE), 'utf8'));
     expect(manifest).toEqual(studioManifest(state));
@@ -104,33 +104,33 @@ describe('cover studio autosave in the book folder', () => {
   });
 
   it('reads back only files inside the book folder, and only for this machine', async () => {
-    await saveToBookFolder({ title: TITLE, kind: 'covers', label: 'обложка книги', ext: 'png', content: new Blob([PNG], { type: 'image/png' }), stamp: false, replace: true });
+    await saveToBookFolder({ title: TITLE, kind: 'covers', label: 'book cover', ext: 'png', content: new Blob([PNG], { type: 'image/png' }), stamp: false, replace: true });
     const get = (query: Record<string, string>, headers: Record<string, string> = {}) => fetch(`${url}/api/book-file?${new URLSearchParams(query)}`, { headers });
 
-    const ok = await get({ title: TITLE, kind: 'covers', name: 'обложка книги.png' });
+    const ok = await get({ title: TITLE, kind: 'covers', name: 'book cover.png' });
     expect(ok.status).toBe(200);
     expect(ok.headers.get('content-type')).toBe('image/png');
     expect(Buffer.from(await ok.arrayBuffer())).toEqual(PNG);
 
     expect((await get({ title: TITLE, kind: 'covers', name: '../../../etc/passwd' })).status).toBe(404);
-    expect((await get({ title: TITLE, kind: 'nowhere', name: 'обложка книги.png' })).status).toBe(404);
-    expect((await get({ title: TITLE, kind: 'covers', name: 'обложка книги.png' }, { origin: 'http://evil.example' })).status).toBe(403);
+    expect((await get({ title: TITLE, kind: 'nowhere', name: 'book cover.png' })).status).toBe(404);
+    expect((await get({ title: TITLE, kind: 'covers', name: 'book cover.png' }, { origin: 'http://evil.example' })).status).toBe(403);
     expect(await readBookFile(TITLE, 'covers', '..', path.join(root, 'Documents', 'NovelGenerator'))).toBeNull();
   });
 
   it('restores the author, imprint and book cover a browser lost, and only what it lost', async () => {
-    await saveToBookFolder({ title: TITLE, kind: 'covers', label: 'обложка книги', ext: 'png', content: new Blob([PNG], { type: 'image/png' }), stamp: false, replace: true });
-    await saveToBookFolder({ title: TITLE, kind: 'blueprints', label: 'издание', ext: 'json', content: JSON.stringify({ author: 'Стругацкие', imprint: { publisher: 'Мир' }, cover: 'обложка книги.png' }), stamp: false, replace: true });
+    await saveToBookFolder({ title: TITLE, kind: 'covers', label: 'book cover', ext: 'png', content: new Blob([PNG], { type: 'image/png' }), stamp: false, replace: true });
+    await saveToBookFolder({ title: TITLE, kind: 'blueprints', label: 'edition', ext: 'json', content: JSON.stringify({ author: 'Strugatsky', imprint: { publisher: 'Mir' }, cover: 'book cover.png' }), stamp: false, replace: true });
 
     const all = await restoreEdition(TITLE, { author: false, imprint: false, cover: false });
-    expect(all.author).toBe('Стругацкие');
-    expect(all.imprint).toEqual({ publisher: 'Мир' });
+    expect(all.author).toBe('Strugatsky');
+    expect(all.imprint).toEqual({ publisher: 'Mir' });
     expect(all.cover).toBe(`data:image/png;base64,${PNG.toString('base64')}`);
 
     expect(await restoreEdition(TITLE, { author: true, imprint: true, cover: true })).toEqual({});
 
     // A cover removed in the app stays removed after reload.
-    await saveToBookFolder({ title: TITLE, kind: 'blueprints', label: 'издание', ext: 'json', content: JSON.stringify({ author: '', imprint: null, cover: null }), stamp: false, replace: true });
+    await saveToBookFolder({ title: TITLE, kind: 'blueprints', label: 'edition', ext: 'json', content: JSON.stringify({ author: '', imprint: null, cover: null }), stamp: false, replace: true });
     expect(await restoreEdition(TITLE, { author: false, imprint: false, cover: false })).toEqual({});
   });
 });

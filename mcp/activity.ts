@@ -9,7 +9,7 @@ import type { RunLogEntry } from '../utils/novel/v2/store';
 /** The app's workspace state (utils/workspaceState in the app): what is typed but not yet saved, the chat, the undo history. */
 export interface WorkspaceState { version: 1; savedAt: number; entries: Record<string, { value: unknown; base?: string }> }
 /** Where the app keeps it, in the book's plan folder. */
-export const WORKSPACE_FILE = 'рабочее состояние.json';
+export const WORKSPACE_FILE = 'workspace state.json';
 
 export interface BookView {
   project: { input?: { title?: string; premise?: string; chapter_count?: number } | null; author_draft?: { promptPlanning?: PromptBook } | null; run_log?: RunLogEntry[]; final_report?: unknown } | null;

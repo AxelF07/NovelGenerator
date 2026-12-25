@@ -104,9 +104,9 @@ async function appSaves(change: (book: NonNullable<ReturnType<FolderProjectStore
   savePromptBook(app, book);
   await saveProjectSnapshotToStorage(snapshotProject(app), { customBase: base });
   if (workspace) {
-    const dir = path.join(path.dirname(app.path!), 'план');
+    const dir = path.join(path.dirname(app.path!), 'plan');
     await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, 'рабочее состояние.json'), JSON.stringify({ version: 1, savedAt: Date.now(), entries: workspace }));
+    await writeFile(path.join(dir, 'workspace state.json'), JSON.stringify({ version: 1, savedAt: Date.now(), entries: workspace }));
   }
 }
 

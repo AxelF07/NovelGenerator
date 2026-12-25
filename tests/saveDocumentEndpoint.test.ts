@@ -48,7 +48,7 @@ describe('saveDocument API endpoint', () => {
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
     const url = `http://127.0.0.1:${(server.address() as any).port}`;
 
-    const bookTitle = 'Пикник на обочине';
+    const bookTitle = 'Roadside Picnic';
 
     // 1. Save manuscript (.md)
     const resMd = await fetch(`${url}/api/save-document`, {
@@ -57,8 +57,8 @@ describe('saveDocument API endpoint', () => {
       body: JSON.stringify({
         title: bookTitle,
         category: 'manuscripts',
-        label: 'черновик',
-        content: '# Пикник на обочине\n\nТекст книги...',
+        label: 'draft',
+        content: '# Roadside Picnic\n\nBook text...',
         ext: 'md',
         timestamp: true,
       }),
@@ -66,15 +66,15 @@ describe('saveDocument API endpoint', () => {
     expect(resMd.status).toBe(200);
     const dataMd = await resMd.json();
     expect(dataMd.ok).toBe(true);
-    expect(dataMd.fileName).toMatch(/^черновик \d{4}-\d{2}-\d{2} \d{2}\.\d{2}\.md$/);
+    expect(dataMd.fileName).toMatch(/^draft \d{4}-\d{2}-\d{2} \d{2}\.\d{2}\.md$/);
     expect(dataMd.fileName.endsWith('.md')).toBe(true);
 
-    const manuscriptsDir = path.join(root, 'Documents', 'NovelGenerator', 'Пикник на обочине', 'текст');
+    const manuscriptsDir = path.join(root, 'Documents', 'NovelGenerator', 'Roadside Picnic', 'manuscripts');
     const files = await readdir(manuscriptsDir);
     expect(files).toContain(dataMd.fileName);
 
     const savedContent = await readFile(path.join(manuscriptsDir, dataMd.fileName), 'utf8');
-    expect(savedContent).toContain('Текст книги...');
+    expect(savedContent).toContain('Book text...');
 
     // 2. Save report (.json)
     const resReport = await fetch(`${url}/api/save-document`, {
@@ -83,7 +83,7 @@ describe('saveDocument API endpoint', () => {
       body: JSON.stringify({
         title: bookTitle,
         category: 'reports',
-        label: 'редакторский отчёт',
+        label: 'editorial report',
         content: JSON.stringify({ issues: [], wordCount: 45000 }),
         ext: 'json',
         timestamp: true,
@@ -91,10 +91,10 @@ describe('saveDocument API endpoint', () => {
     });
     expect(resReport.status).toBe(200);
     const dataReport = await resReport.json();
-    expect(dataReport.fileName).toMatch(/^редакторский отчёт .*\.json$/);
+    expect(dataReport.fileName).toMatch(/^editorial report .*\.json$/);
     expect(dataReport.fileName.endsWith('.json')).toBe(true);
 
-    const reportsDir = path.join(root, 'Documents', 'NovelGenerator', 'Пикник на обочине', 'отчёты');
+    const reportsDir = path.join(root, 'Documents', 'NovelGenerator', 'Roadside Picnic', 'reports');
     const reportFiles = await readdir(reportsDir);
     expect(reportFiles).toContain(dataReport.fileName);
 
@@ -106,7 +106,7 @@ describe('saveDocument API endpoint', () => {
       body: JSON.stringify({
         title: bookTitle,
         category: 'covers',
-        label: 'обложка eBook 1600x2560',
+        label: 'cover eBook 1600x2560',
         content: dummyPngBase64,
         ext: 'png',
         base64: true,
@@ -115,17 +115,17 @@ describe('saveDocument API endpoint', () => {
     });
     expect(resCover.status).toBe(200);
     const dataCover = await resCover.json();
-    expect(dataCover.fileName).toMatch(/^обложка eBook 1600x2560 .*\.png$/);
+    expect(dataCover.fileName).toMatch(/^cover eBook 1600x2560 .*\.png$/);
     expect(dataCover.fileName.endsWith('.png')).toBe(true);
 
-    const coversDir = path.join(root, 'Documents', 'NovelGenerator', 'Пикник на обочине', 'обложки');
+    const coversDir = path.join(root, 'Documents', 'NovelGenerator', 'Roadside Picnic', 'covers');
     const coverFiles = await readdir(coversDir);
     expect(coverFiles).toContain(dataCover.fileName);
 
     const crossOrigin = await fetch(`${url}/api/save-document`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', origin: 'http://evil.example' },
-      body: JSON.stringify({ title: bookTitle, category: 'covers', label: 'обложка', content: 'x', ext: 'txt', replace: true }),
+      body: JSON.stringify({ title: bookTitle, category: 'covers', label: 'cover', content: 'x', ext: 'txt', replace: true }),
     });
     expect(crossOrigin.status).toBe(403);
   });

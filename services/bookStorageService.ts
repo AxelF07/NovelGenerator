@@ -8,15 +8,15 @@ import os from 'node:os';
  * everything else in a subfolder by kind, with names a person can read and sort.
  */
 export const BOOK_FOLDERS = {
-  manuscripts: 'текст',
-  covers: 'обложки',
-  reports: 'отчёты',
-  blueprints: 'план',
-  backups: 'копии',
-  editions: 'издания',
+  manuscripts: 'manuscripts',
+  covers: 'covers',
+  reports: 'reports',
+  blueprints: 'plan',
+  backups: 'backups',
+  editions: 'editions',
 } as const;
 export type BookStorageCategory = keyof typeof BOOK_FOLDERS;
-export const UNTITLED_BOOK = 'Без названия';
+export const UNTITLED_BOOK = 'Untitled';
 
 // Folders of the earlier layout; their files move into the new subfolders the first time a book is saved.
 const OLD_FOLDERS: Record<string, BookStorageCategory> = { manuscripts: 'manuscripts', covers: 'covers', reports: 'reports', blueprints: 'blueprints', backups: 'backups' };
@@ -27,7 +27,7 @@ export function formatStamp(date = new Date()): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}.${pad(date.getMinutes())}`;
 }
 
-/** A name safe on every system that still reads as written: spaces, Cyrillic, and case stay. */
+/** A name safe on every system that still reads as written: spaces, any script, and case stay. */
 export function safeName(raw: unknown, fallback = ''): string {
   if (typeof raw !== 'string') return fallback;
   const cleaned = raw
@@ -58,7 +58,7 @@ export function getBookDirectory(title?: string, customBase?: string): string {
 /** "<what> <date>.<ext>", or "<what>.<ext>" for a file that is replaced each time. */
 export function bookFileName(label: string, ext: string, stamp: boolean | number = true): string {
   const when = stamp === false ? '' : ` ${formatStamp(typeof stamp === 'number' ? new Date(stamp) : new Date())}`;
-  return `${safeName(label, 'файл')}${when}.${ext.replace(/^\./, '')}`;
+  return `${safeName(label, 'file')}${when}.${ext.replace(/^\./, '')}`;
 }
 
 /** The name itself, or "<name> (2)" and on when a file of that name is already there: a save never replaces another. */
@@ -78,18 +78,18 @@ async function writeAtomic(fullPath: string, content: string | Buffer, mode?: nu
 
 // What the earlier names' middle parts meant, in the words the new names use.
 const OLD_LABELS: [RegExp, string][] = [
-  [/^manuscript_complete_print$/, 'книга для печати'],
-  [/^manuscript_draft_print$/, 'черновик для печати'],
-  [/^manuscript_(?:complete|latest)$/, 'книга'],
-  [/^manuscript_draft$/, 'черновик'],
-  [/^project_latest$/, 'автосейв до переезда'],
-  [/^project_(?:backup|snapshot)$/, 'копия проекта'],
-  [/^blueprint_latest$/, 'план книги до переезда'],
-  [/^editorial_report(?:_latest)?$/, 'редакторский отчёт'],
-  [/^chapter_(\d+)$/, 'глава $1'],
+  [/^manuscript_complete_print$/, 'book for print'],
+  [/^manuscript_draft_print$/, 'print draft'],
+  [/^manuscript_(?:complete|latest)$/, 'book'],
+  [/^manuscript_draft$/, 'draft'],
+  [/^project_latest$/, 'autosave before move'],
+  [/^project_(?:backup|snapshot)$/, 'project copy'],
+  [/^blueprint_latest$/, 'book plan before move'],
+  [/^editorial_report(?:_latest)?$/, 'editorial report'],
+  [/^chapter_(\d+)$/, 'chapter $1'],
 ];
 
-/** "The_Thursday_Room_manuscript_draft_2026-10-17_144958.md" → "черновик 2026-10-17 14.49.md"; other names stay. */
+/** "The_Thursday_Room_manuscript_draft_2026-10-17_144958.md" → "draft 2026-10-17 14.49.md"; other names stay. */
 export function renameOldFile(name: string): string {
   const m = name.match(/^.*?_((?:manuscript|project|blueprint|editorial|chapter)_[a-z0-9_]*?)(?:_(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})\d{2})?\.([a-z.]+)$/i);
   if (!m) return name;
@@ -175,7 +175,7 @@ export function extractTitleFromSnapshot(snapshot: any): string {
   const files = snapshot?.files;
   const candidates = [files?.input?.title, files?.author_draft?.title, files?.author_draft?.promptPlanning?.blueprint?.title, files?.author_draft?.promptPlanning?.story?.title];
   const title = candidates.find(t => typeof t === 'string' && t.trim());
-  // A book without a title stays in "Без названия" until it gets one, not in a folder named after its premise.
+  // A book without a title stays in "Untitled" until it gets one, not in a folder named after its premise.
   return title ? title.trim() : UNTITLED_BOOK;
 }
 
@@ -197,8 +197,8 @@ const AUTOSAVE_EXT = 'project.json';
 const autosaveName = (title: string) => `${bookFolderName(title)}.${AUTOSAVE_EXT}`;
 
 /**
- * The autosave of a project: "<Book>.project.json" and "<Book>.md" on top of the book folder, each chapter in текст/,
- * the editorial report in отчёты/, the plan in план/. A copy goes to копии/ before the autosave is replaced by
+ * The autosave of a project: "<Book>.project.json" and "<Book>.md" on top of the book folder, each chapter in manuscripts/,
+ * the editorial report in reports/, the plan in plan/. A copy goes to backups/ before the autosave is replaced by
  * another book of the same title, or when the file there cannot be read.
  */
 export async function saveProjectSnapshotToStorage(snapshot: any, options: { customBase?: string } = {}): Promise<{ savedAt: number; bookDir: string; mainBackupPath: string }> {
@@ -212,7 +212,7 @@ export async function saveProjectSnapshotToStorage(snapshot: any, options: { cus
   try { previous = JSON.parse(await readFile(autosave, 'utf8')); } catch (error: any) {
     if (error instanceof SyntaxError) {
       const { dir } = await ensureBookFolder(title, 'backups', customBase);
-      await copyFile(autosave, path.join(dir, freeName(dir, bookFileName('повреждённый автосейв', AUTOSAVE_EXT, now))));
+      await copyFile(autosave, path.join(dir, freeName(dir, bookFileName('damaged autosave', AUTOSAVE_EXT, now))));
     } else if (error?.code !== 'ENOENT') throw error;
   }
   // Opening a book saves it back unchanged, with only a new exportedAt: the folder and its files stay as they were,
@@ -222,7 +222,7 @@ export async function saveProjectSnapshotToStorage(snapshot: any, options: { cus
   }
   if (previous?.files?.input && JSON.stringify(previous.files.input) !== JSON.stringify(snapshot?.files?.input)) {
     const { dir } = await ensureBookFolder(title, 'backups', customBase);
-    await copyFile(autosave, path.join(dir, freeName(dir, bookFileName('перед новой книгой', AUTOSAVE_EXT, now))));
+    await copyFile(autosave, path.join(dir, freeName(dir, bookFileName('before new book', AUTOSAVE_EXT, now))));
   }
   await writeAtomic(autosave, JSON.stringify(snapshot), 0o600);
 
@@ -232,18 +232,18 @@ export async function saveProjectSnapshotToStorage(snapshot: any, options: { cus
     await writeAtomic(path.join(bookDir, `${bookFolderName(title)}.md`), `# ${title}\n\n${chapters.map(c => `${heading(c)}\n\n${c.text}`).join('\n\n\n')}\n`);
     const { dir } = await ensureBookFolder(title, 'manuscripts', customBase);
     for (const c of chapters) {
-      const name = `глава ${String(c.chapter).padStart(2, '0')}${c.title ? ` — ${safeName(c.title)}` : ''}.md`;
+      const name = `chapter ${String(c.chapter).padStart(2, '0')}${c.title ? ` — ${safeName(c.title)}` : ''}.md`;
       await writeAtomic(path.join(dir, name), `${heading(c)}\n\n${c.text}\n`);
     }
   }
   if (snapshot?.files?.final_report) {
     const { dir } = await ensureBookFolder(title, 'reports', customBase);
-    await writeAtomic(path.join(dir, 'редакторский отчёт.json'), JSON.stringify(snapshot.files.final_report, null, 2));
+    await writeAtomic(path.join(dir, 'editorial report.json'), JSON.stringify(snapshot.files.final_report, null, 2));
   }
   const plan = snapshot?.files?.author_draft?.promptPlanning?.blueprint || snapshot?.files?.input;
   if (plan) {
     const { dir } = await ensureBookFolder(title, 'blueprints', customBase);
-    await writeAtomic(path.join(dir, 'план книги.json'), JSON.stringify(plan, null, 2));
+    await writeAtomic(path.join(dir, 'book plan.json'), JSON.stringify(plan, null, 2));
   }
   return { savedAt: now, bookDir, mainBackupPath: autosave };
 }
@@ -267,7 +267,7 @@ export async function listAutosaves(customBase?: string): Promise<string[]> {
   return newestFirst(found);
 }
 
-/** Copies kept in every book's копии/, newest first. */
+/** Copies kept in every book's backups/, newest first. */
 export async function listRecoveryCopies(customBase?: string, most = 5): Promise<string[]> {
   const found: string[] = [];
   for (const dir of await bookFolders(customBase)) {
@@ -301,24 +301,24 @@ export interface BookSummary {
   chaptersPlanned: number;
   words: number;
   finished: boolean;
-  /** A file in обложки/, or null when the book has no cover yet. */
+  /** A file in covers/, or null when the book has no cover yet. */
   cover: string | null;
 }
 
-const COVER_NAMES = ['обложка книги.jpg', 'обложка книги.png', 'обложка книги.webp', 'обложка eBook 1600x2560.jpg'];
+const COVER_NAMES = ['book cover.jpg', 'book cover.png', 'book cover.webp', 'cover eBook 1600x2560.jpg'];
 
-/** The book's cover: the one издание.json names, the saved book cover, else the newest master picture. */
+/** The book's cover: the one edition.json names, the saved book cover, else the newest master picture. */
 async function findCover(bookDir: string): Promise<string | null> {
   const covers = path.join(bookDir, BOOK_FOLDERS.covers);
   const names = await readdir(covers).catch(() => [] as string[]);
   if (!names.length) return null;
   try {
-    const edition = JSON.parse(await readFile(path.join(bookDir, BOOK_FOLDERS.blueprints, 'издание.json'), 'utf8'));
+    const edition = JSON.parse(await readFile(path.join(bookDir, BOOK_FOLDERS.blueprints, 'edition.json'), 'utf8'));
     if (typeof edition?.cover === 'string' && names.includes(edition.cover)) return edition.cover;
   } catch { /* No edition file: try the usual names. */ }
   const known = COVER_NAMES.find(name => names.includes(name));
   if (known) return known;
-  const masters = names.filter(name => /^мастер [\d. -]+\.(png|jpg|webp)$/.test(name)).sort();
+  const masters = names.filter(name => /^master [\d. -]+\.(png|jpg|webp)$/.test(name)).sort();
   return masters.at(-1) ?? null;
 }
 

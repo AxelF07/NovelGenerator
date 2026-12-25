@@ -12,7 +12,7 @@ import { bookFileName, ensureBookFolder } from '../services/bookStorageService';
 const input: ProjectInput = {
   planning_version: 2,
   generation_mode: 'craft',
-  title: 'Гарри Поттер и Тёмный Резонанс',
+  title: 'Harry Potter and the Dark Resonance',
   premise: `In the shadowed aftermath of the Department of Mysteries, the psychic link between Harry Potter and Lord Voldemort mutates from violent intrusion into an intimate, magnetic resonance. Disillusioned by Dumbledore's evasions and the crushing expectations of the wizarding world, Harry finds himself drawn into nocturnal mental intrusions where cruelty gives way to an unsettling understanding. In secluded encounters across forgotten, warded ruins, an intense and forbidden obsession ignites between boy and Dark Lord—a psychological clash of shared trauma, power, and unspoken devotion that threatens to burn both sides of the war to ash.`,
   chapter_count: 5,
   genre: 'dark psychological fantasy / romance',
@@ -29,7 +29,7 @@ const subfolders = {
 };
 const outDir = bookDir;
 
-const logFile = join(subfolders.reports, bookFileName('журнал запуска', 'log', false));
+const logFile = join(subfolders.reports, bookFileName('launch journal', 'log', false));
 writeFileSync(logFile, '');
 function log(msg: string) {
   const line = `[${new Date().toISOString()}] ${msg}`;
@@ -37,7 +37,7 @@ function log(msg: string) {
   appendFileSync(logFile, line + '\n');
 }
 
-writeFileSync(join(subfolders.blueprints, bookFileName('вход', 'json', false)), JSON.stringify(input, null, 2));
+writeFileSync(join(subfolders.blueprints, bookFileName('input', 'json', false)), JSON.stringify(input, null, 2));
 
 const primaryModel = process.env.MODEL || 'deepseek-v4.1-flash:cloud';
 const fallbackModel = 'glm-5.3-flash:cloud';
@@ -121,7 +121,7 @@ async function main() {
       log(`Saved blueprint: ${outPath} (${content.length} bytes)`);
     }
     if (authorDraft.desk.journal) {
-      writeFileSync(join(subfolders.reports, bookFileName('журнал автора', 'md', false)), authorDraft.desk.journal.join('\n'));
+      writeFileSync(join(subfolders.reports, bookFileName('author journal', 'md', false)), authorDraft.desk.journal.join('\n'));
     }
   }
 
@@ -132,24 +132,24 @@ async function main() {
     const bookContent = sorted
       .map(ch => `## Chapter ${ch.chapter}\n\n${ch.text.trim()}`)
       .join('\n\n\n');
-    const manuscriptPath = join(subfolders.manuscripts, bookFileName('книга', 'md', false));
+    const manuscriptPath = join(subfolders.manuscripts, bookFileName('book', 'md', false));
     writeFileSync(manuscriptPath, `# ${bookTitle}\n\n${bookContent}\n`);
     log(`Saved manuscript: ${manuscriptPath} (~${bookContent.split(/\s+/).length} words across ${manuscript.length} chapters)`);
 
     for (const ch of sorted) {
-      const chPath = join(subfolders.manuscripts, bookFileName(`глава ${String(ch.chapter).padStart(2, '0')}`, 'md', false));
+      const chPath = join(subfolders.manuscripts, bookFileName(`chapter ${String(ch.chapter).padStart(2, '0')}`, 'md', false));
       writeFileSync(chPath, `## Chapter ${ch.chapter}\n\n${ch.text.trim()}\n`);
     }
   }
 
   const report = store.loadReport();
   if (report) {
-    const reportPath = join(subfolders.reports, bookFileName('редакторский отчёт', 'json', false));
+    const reportPath = join(subfolders.reports, bookFileName('editorial report', 'json', false));
     writeFileSync(reportPath, JSON.stringify(report, null, 2));
     log(`Saved report (${report.status}): ${reportPath}`);
   }
 
-  const resultPath = join(subfolders.reports, bookFileName('результат', 'json', false));
+  const resultPath = join(subfolders.reports, bookFileName('result', 'json', false));
   writeFileSync(resultPath, JSON.stringify(result, null, 2));
   log(`Done! Everything saved to: ${bookDir}`);
 }

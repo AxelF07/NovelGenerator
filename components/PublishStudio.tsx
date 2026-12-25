@@ -205,7 +205,7 @@ export default function PublishStudio({ title, studioKey, content, metadata, dra
                 : <div className="flex aspect-[1/1.6] w-16 shrink-0 items-center justify-center rounded border border-dashed border-zinc-700 text-center text-[10px] text-zinc-500">{storeCover === null ? 'No cover' : '…'}</div>}
               <div className="min-w-0 space-y-1">
                 <p className="text-sm font-semibold text-zinc-100 leading-snug" style={{ fontFamily: 'ui-serif, Georgia, Cambria, serif' }}>{title || 'Untitled'}</p>
-                <p className="text-[11px] text-zinc-500">Carried into every file. Files go to the book folder, in издания/.</p>
+                <p className="text-[11px] text-zinc-500">Carried into every file. Files go to the book folder, in editions/.</p>
               </div>
             </div>
             <label className="block">

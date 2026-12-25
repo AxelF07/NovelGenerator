@@ -26,22 +26,22 @@ describe('repository autosave', () => {
     await new Promise<void>(resolve => server.listen(0,'127.0.0.1',resolve));
     const url = `http://127.0.0.1:${(server.address() as any).port}`;
     const books = path.join(root,'Documents','NovelGenerator');
-    const titled = (premise: string) => { const s: any = snapshot(premise); s.files.input.title = 'Тест'; return s; };
+    const titled = (premise: string) => { const s: any = snapshot(premise); s.files.input.title = 'Test'; return s; };
     try {
       const save = (value: unknown, origin=url) => fetch(`${url}/api/project-autosave`, {method:'PUT',headers:{origin,'content-type':'application/json'},body:JSON.stringify(value)});
       expect((await save(titled('Test story premise'), 'http://evil.test')).status).toBe(403);
       expect((await save({version:1})).status).toBe(400);
       expect((await save(titled('Test story premise'))).status).toBe(200);
-      expect(JSON.parse(await readFile(path.join(books,'Тест','Тест.project.json'),'utf8')).files.manuscript[0].text).toBe('Completed scene.');
+      expect(JSON.parse(await readFile(path.join(books,'Test','Test.project.json'),'utf8')).files.manuscript[0].text).toBe('Completed scene.');
       expect(await readdir(root)).toEqual(['Documents']);
       expect((await (await fetch(`${url}/api/project-autosave`)).json()).snapshot.files.input.premise).toBe('Test story premise');
       expect((await save(titled('Another book'))).status).toBe(200);
-      expect((await readdir(path.join(books,'Тест','копии'))).filter(name=>name.startsWith('перед новой книгой'))).toHaveLength(1);
-      await writeFile(path.join(books,'Тест','Тест.project.json'),'broken JSON');
+      expect((await readdir(path.join(books,'Test','backups'))).filter(name=>name.startsWith('before new book'))).toHaveLength(1);
+      await writeFile(path.join(books,'Test','Test.project.json'),'broken JSON');
       const recovered=await (await fetch(`${url}/api/project-autosave`)).json();
       expect(recovered.snapshot).toBeNull();expect(recovered.recoveries[0].files.input.premise).toBe('Test story premise');
       expect((await save(titled('Another book'))).status).toBe(200);
-      expect((await readdir(path.join(books,'Тест','копии'))).some(name=>name.startsWith('повреждённый автосейв'))).toBe(true);
+      expect((await readdir(path.join(books,'Test','backups'))).some(name=>name.startsWith('damaged autosave'))).toBe(true);
     } finally { server.closeAllConnections(); await new Promise<void>(resolve=>server.close(()=>resolve())); await rm(root,{recursive:true,force:true}); }
   });
   it('reports failed disk saves instead of claiming success, then can retry', async () => {

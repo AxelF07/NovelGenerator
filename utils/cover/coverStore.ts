@@ -1,7 +1,7 @@
 /**
  * The cover studio's state per book, kept in the browser's IndexedDB: master pictures are several
  * megabytes each, too large for the project autosave or localStorage. The same state also goes to the
- * book's обложки/ folder (coverFolder.ts), which restores it when this browser has none or an older one.
+ * book's covers/ folder (coverFolder.ts), which restores it when this browser has none or an older one.
  */
 import { DEFAULT_STYLE, type CoverStyle, type CoverText } from './formats';
 import type { CoverConcept } from './coverPrompt';

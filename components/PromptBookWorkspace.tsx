@@ -108,8 +108,8 @@ export default function PromptBookWorkspace({value,busy,label,error,onContinue,o
 
  const storyCurrent=storyIsCurrent(value);
  const storyComplete=storyCount===value.brief.input.chapter_count&&storyCurrent;
- const saved=(where:string|null)=>{if(where)setMessage(`Сохранено в ${where}`);};
- const downloadStory=async()=>saved(await saveOrDownload({title:coverTitle,kind:'manuscripts',label:'книга',ext:'md',content:manuscript},'story.md','text/markdown;charset=utf-8'));
+ const saved=(where:string|null)=>{if(where)setMessage(`Saved in ${where}`);};
+ const downloadStory=async()=>saved(await saveOrDownload({title:coverTitle,kind:'manuscripts',label:'book',ext:'md',content:manuscript},'story.md','text/markdown;charset=utf-8'));
  const valid=value.prompts.filter(p=>p.sourceRevision===value.revision).length;
  const ready=value.phase==='ready'&&valid===value.brief.input.chapter_count;
  const update=(key:'title'|'overview'|'centralConflict'|'ending',text:string)=>setPlan(p=>p?{...p,[key]:text}:p);
@@ -192,7 +192,7 @@ export default function PromptBookWorkspace({value,busy,label,error,onContinue,o
      <button className="text-left text-sm flex-1" aria-current={active===p.chapter?'page':undefined} onClick={()=>setActive(p.chapter)}>{p.chapter}. {p.title}<span className="block text-xs text-zinc-500">{p.sourceRevision!==value.revision?'Outdated after outline change':dirty[p.chapter]?'Unsaved':p.edited?'Edited manually':'Ready'}{value.story?.chapters.some(c=>c.chapter===p.chapter)?' · Written':''}</span></button>
     </div>)}
     {/* The prompts as one file, below the list of them. */}
-    <button className={`${button} w-full mt-3`} disabled={!ready||busy||unsaved||styleNeedsGeneration(value)} onClick={async()=>saved(await saveOrDownload({title:coverTitle,kind:'blueprints',label:'промпты глав',ext:'json',content:JSON.stringify({brief:value.brief,blueprint:value.blueprint,style:value.style,prompts:value.prompts.map(p=>({...p,system:withWritingStyle(p.system,value.style?.profile)}))},null,2)},'chapter-prompts.json','application/json'))}>Download all prompts</button></div>
+    <button className={`${button} w-full mt-3`} disabled={!ready||busy||unsaved||styleNeedsGeneration(value)} onClick={async()=>saved(await saveOrDownload({title:coverTitle,kind:'blueprints',label:'chapter prompts',ext:'json',content:JSON.stringify({brief:value.brief,blueprint:value.blueprint,style:value.style,prompts:value.prompts.map(p=>({...p,system:withWritingStyle(p.system,value.style?.profile)}))},null,2)},'chapter-prompts.json','application/json'))}>Download all prompts</button></div>
     <div className="border-t border-zinc-800 pt-4 space-y-3"><h2 className="text-sm font-semibold text-zinc-200">Consistency review</h2>
      <div className="flex gap-2"><button className={button} disabled={busy} onClick={()=>setSelected(ordered.filter(p=>p.sourceRevision===value.revision).map(p=>p.chapter))}>Select all</button><button className={button} disabled={busy} onClick={()=>setSelected([])}>Clear selection</button></div>
      <p className="text-xs text-zinc-400">Selected: {selected.length}. Other full prompts are excluded. The model receives the shared outline as context. Select at least two chapters to compare.</p>

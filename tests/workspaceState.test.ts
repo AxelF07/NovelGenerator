@@ -6,7 +6,7 @@ import { createServer, type Server } from 'node:http';
 import { projectAutosavePlugin } from '../services/projectAutosavePlugin';
 import { loadWorkspace, mergeWorkspaces, readEntry, resetWorkspaceCache, writeEntry, WORKSPACE_FILE, type WorkspaceState } from '../utils/workspaceState';
 
-const TITLE = 'Пикник на обочине';
+const TITLE = 'Roadside Picnic';
 
 describe('workspace state: what is typed but not yet saved into the book', () => {
   let root = '';
@@ -50,7 +50,7 @@ describe('workspace state: what is typed but not yet saved into the book', () =>
     writeEntry(TITLE, 'chat', { messages: [{ id: 'm1', role: 'user', text: 'Где провисает темп?' }] });
     expect(JSON.parse(local.get(`novel_workspace:${TITLE}`)!).entries['prompt:2'].base).toBe('saved-v1');
 
-    const file = path.join(root, 'Documents', 'NovelGenerator', TITLE, 'план', WORKSPACE_FILE);
+    const file = path.join(root, 'Documents', 'NovelGenerator', TITLE, 'plan', WORKSPACE_FILE);
     await vi.waitFor(async () => expect(JSON.parse(await readFile(file, 'utf8')).entries.chat).toBeTruthy(), { timeout: 3000 });
 
     // Another browser: nothing local, the folder copy comes back.
@@ -94,7 +94,7 @@ describe('workspace state: what is typed but not yet saved into the book', () =>
   });
 
   it('keeps the entries another window wrote into the book folder when this window saves', async () => {
-    const file = path.join(root, 'Documents', 'NovelGenerator', TITLE, 'план', WORKSPACE_FILE);
+    const file = path.join(root, 'Documents', 'NovelGenerator', TITLE, 'plan', WORKSPACE_FILE);
     // Window one (its own localStorage) writes a Publish build record.
     await loadWorkspace(TITLE);
     writeEntry(TITLE, 'publish.build:kdp', { file: 'book.epub' });

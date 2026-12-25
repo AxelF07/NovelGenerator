@@ -125,7 +125,7 @@ const sections = [
         paragraphs: [
           'Smart Art Director: Analyzes artwork luminosity, focal subjects, and negative space to automatically recommend genre typography, font pairing, and palette colors.',
           'Lettering & Presets: Full control over book title, author, optional tagline, serif vs sans fonts, uppercase transforms, and backdrop shadow density.',
-          'YouTube 16:9 Composition: Specialized Editorial Left layout with pill badges ("FULL AUDIOBOOK", "ПРЕМЬЕРА") or Classic Centered layout.'
+          'YouTube 16:9 Composition: Specialized Editorial Left layout with pill badges ("FULL AUDIOBOOK", "PREMIERE") or Classic Centered layout.'
         ]
       },
       {
@@ -308,7 +308,7 @@ const sections = [
         title: 'Atomic Dual-Persistence Autosave',
         paragraphs: [
           'Each book has its own folder in Documents/NovelGenerator: the project and its text are saved there automatically, and every Save button writes there too. The project is also mirrored to browser IndexedDB.',
-          'Replacing a book with a new one under the same title keeps a dated copy in its копии/ folder. Reloading the page or closing the tab preserves your work completely.'
+          'Replacing a book with a new one under the same title keeps a dated copy in its backups/ folder. Reloading the page or closing the tab preserves your work completely.'
         ]
       },
       {

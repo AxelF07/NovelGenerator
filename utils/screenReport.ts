@@ -74,7 +74,7 @@ export function readScreen(doc: Document = document): ScreenState {
   const secret = typing && (typing.type === 'password' || SECRET.test(label(typing)));
   const errors = [...doc.querySelectorAll('[role="alert"], .text-red-400, .text-red-500, .text-red-300')]
     .filter(onScreen).map(el => el.textContent?.replace(/\s+/g, ' ').trim() || '').filter(Boolean);
-  for (const line of lines) if (/^(error|failed|ошибка)\b|request failed|timed out/i.test(line) && !errors.includes(line)) errors.push(line);
+  for (const line of lines) if (/^(error|failed)\b|request failed|timed out/i.test(line) && !errors.includes(line)) errors.push(line);
   return {
     version: 1,
     at: new Date().toISOString(),

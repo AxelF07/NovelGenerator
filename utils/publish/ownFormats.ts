@@ -24,15 +24,15 @@ export const OWN_FORMATS: { id: OwnFormat; name: string; note: string }[] = [
 export async function exportOwnFormat(format: OwnFormat, content: string, metadata: Record<string, unknown>, draft = false): Promise<string | null> {
   const rawTitle = (typeof metadata?.title === 'string' && metadata.title.trim()) || extractBookTitle(content) || 'Book';
   const filename = sanitizeFilename(rawTitle);
-  const label = draft ? 'черновик' : 'книга';
+  const label = draft ? 'draft' : 'book';
   const file = (kind: 'manuscripts' | 'reports', what: string, ext: string, body: string | Blob) => ({ title: rawTitle, kind, label: what, ext, content: body });
   if (format === 'txt') return saveOrDownload(file('manuscripts', label, 'txt', formatTextWithMetadata(content, metadata)), `${filename}.txt`, 'text/plain;charset=utf-8');
   if (format === 'md') return saveOrDownload(file('manuscripts', label, 'md', formatMarkdownWithMetadata(content, metadata)), `${filename}.md`, 'text/markdown;charset=utf-8');
-  if (format === 'report') return saveOrDownload(file('reports', 'редакторский отчёт', 'json', JSON.stringify(metadata, null, 2)), `${filename}-report.json`, 'application/json;charset=utf-8');
+  if (format === 'report') return saveOrDownload(file('reports', 'editorial report', 'json', JSON.stringify(metadata, null, 2)), `${filename}-report.json`, 'application/json;charset=utf-8');
   if (format === 'pdf') {
     // The print window makes the PDF; the page it prints is kept in the book folder to print again.
     exportAsPdf(content, metadata);
-    return saveToBookFolder(file('manuscripts', `${label} для печати`, 'html', buildPdfHtml(content, metadata)));
+    return saveToBookFolder(file('manuscripts', `${label} for print`, 'html', buildPdfHtml(content, metadata)));
   }
   return saveOrDownload(file('manuscripts', label, 'epub', await buildEpub(content, metadata)), `${filename}.epub`);
 }

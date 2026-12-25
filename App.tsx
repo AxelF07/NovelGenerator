@@ -265,19 +265,19 @@ const App: React.FC = () => {
     setShowLibrary(false);
   };
 
-  const coverFile = coverImageUrl?.startsWith('data:image/') ? `обложка книги.${dataUrlExt(coverImageUrl)}` : null;
+  const coverFile = coverImageUrl?.startsWith('data:image/') ? `book cover.${dataUrlExt(coverImageUrl)}` : null;
   React.useEffect(() => {
     if (!editionReady || !coverImageUrl || !coverFile) return;
     const timer = setTimeout(async () => {
       const blob = await (await fetch(coverImageUrl)).blob();
-      await saveToBookFolder({ title: folderTitle, kind: 'covers', label: 'обложка книги', ext: dataUrlExt(coverImageUrl), content: blob, stamp: false, replace: true });
+      await saveToBookFolder({ title: folderTitle, kind: 'covers', label: 'book cover', ext: dataUrlExt(coverImageUrl), content: blob, stamp: false, replace: true });
     }, 800);
     return () => clearTimeout(timer);
   }, [coverImageUrl, folderTitle, editionReady]);
   React.useEffect(() => {
     if (!editionReady) return;
     const timer = setTimeout(() => {
-      void saveToBookFolder({ title: folderTitle, kind: 'blueprints', label: 'издание', ext: 'json', content: JSON.stringify({ author: authorName.trim(), imprint: imprintData ?? null, cover: coverFile }, null, 2), stamp: false, replace: true });
+      void saveToBookFolder({ title: folderTitle, kind: 'blueprints', label: 'edition', ext: 'json', content: JSON.stringify({ author: authorName.trim(), imprint: imprintData ?? null, cover: coverFile }, null, 2), stamp: false, replace: true });
     }, 800);
     return () => clearTimeout(timer);
   }, [authorName, imprintData, coverFile, folderTitle, editionReady]);

@@ -58,6 +58,6 @@ it('the publish stage gives each store its files and checks, and keeps the app f
  for(const store of ['Amazon Kindle','Apple Books','Google Play Books'])expect(html).toContain(`Prepare for ${store}`);
  expect(html).toContain('Cover JPEG 1600×2560');expect(html).toContain('needs a cover');
  expect(html).toContain('>Edition<');expect(html).toContain('First edition');expect(html).toContain('Markdown');expect(html).not.toContain('Project backup');expect(html).not.toContain('Reading EPUB');
- // The folder name is the only Russian on the page: the interface itself is English.
- expect(html.replaceAll('издания/','')).not.toMatch(/[А-Яа-яЁё]/);
+ // The interface is English: no Cyrillic on the page.
+ expect(html).not.toMatch(/[А-Яа-яЁё]/);
 });

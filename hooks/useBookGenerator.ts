@@ -554,7 +554,7 @@ export default function useBookGenerator() {
     const title = input?.title || draft?.title || draft?.promptPlanning?.blueprint?.title || '';
     const name = (title || 'project').replace(/[^\w\- а-яА-ЯёЁ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'project';
     const snapshot = JSON.stringify(snapshotProject(store), null, 2);
-    void saveOrDownload({ title, kind: 'backups', label: 'копия проекта', ext: 'project.json', content: snapshot }, `${name}.project.json`, 'application/json');
+    void saveOrDownload({ title, kind: 'backups', label: 'project copy', ext: 'project.json', content: snapshot }, `${name}.project.json`, 'application/json');
   }
 
   async function importProject(file: Blob): Promise<void> {

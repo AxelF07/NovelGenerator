@@ -20,16 +20,17 @@ describe('generation comparison design', () => {
   expect(prompt).toContain('Previous prose.');
  });
  it('counts actual words and repeated sentences rather than treating requested length as actual', () => {
-  const metrics=proseMetrics('Нора открыла дверь и положила ключ на стол.\n\nНора открыла дверь и положила ключ на стол.');
-  expect(metrics.words).toBe(16);
+  const metrics=proseMetrics('Nora opened the door and put the key on the table.\n\nNora opened the door and put the key on the table.');
+  expect(metrics.words).toBe(22);
   expect(metrics.duplicateSentences).toBe(1);
   expect(metrics.paragraphs).toBe(2);
  });
  it('presents anonymized versions and swaps their content without generation labels', () => {
   const prompt=judgePrompt(COMPARISON_CASES[0],'FIRST SAMPLE','SECOND SAMPLE');
-  expect(prompt).toContain('ТЕКСТ A:\nFIRST SAMPLE');
-  expect(judgePrompt(COMPARISON_CASES[0],'SECOND SAMPLE','FIRST SAMPLE')).toContain('ТЕКСТ A:\nSECOND SAMPLE');
+  expect(prompt).toContain('TEXT A:\nFIRST SAMPLE');
+  expect(judgePrompt(COMPARISON_CASES[0],'SECOND SAMPLE','FIRST SAMPLE')).toContain('TEXT A:\nSECOND SAMPLE');
   expect(prompt).not.toContain('scenes');
-  expect(prompt).not.toContain('chapter');
+  expect(prompt).not.toContain('CHAPTER PLAN:');
+  expect(prompt).not.toContain('CURRENT EPISODE:');
  });
 });

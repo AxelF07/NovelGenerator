@@ -7,7 +7,7 @@ export type BookFileKind = 'manuscripts' | 'covers' | 'reports' | 'blueprints' |
 export interface BookFile {
   title: string;
   kind: BookFileKind;
-  /** What the file is, in words: "книга", "черновик", "обложка eBook 1600x2560". */
+  /** What the file is, in words: "book", "draft", "cover eBook 1600x2560". */
   label: string;
   ext: string;
   content: string | Blob;
@@ -24,7 +24,7 @@ async function blobToBase64(blob: Blob): Promise<string> {
   return btoa(binary);
 }
 
-/** The saved file's path from Documents ("NovelGenerator/<Book>/текст/книга 2026-10-17 15.02.epub"), or null. */
+/** The saved file's path from Documents ("NovelGenerator/<Book>/manuscripts/book 2026-10-17 15.02.epub"), or null. */
 export async function saveToBookFolder(file: BookFile): Promise<string | null> {
   try {
     const binary = typeof file.content !== 'string';

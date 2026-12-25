@@ -157,6 +157,6 @@ export function editionChecks(store: EbookStore, facts: EditionFacts): EditionCh
 }
 
 /** The file names a store's edition is saved under: "<store> — <what>.<ext>". */
-export function editionFileLabel(store: EbookStore, what: 'книга' | 'обложка'): string {
+export function editionFileLabel(store: EbookStore, what: 'book' | 'cover'): string {
   return `${store.name} — ${what}`;
 }

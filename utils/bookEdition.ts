@@ -1,6 +1,6 @@
 /**
- * The book's publication details in its folder: план/издание.json names the author, the imprint and the cover
- * file in обложки/. On reload they fill in what this browser no longer has.
+ * The book's publication details in its folder: plan/edition.json names the author, the imprint and the cover
+ * file in covers/. On reload they fill in what this browser no longer has.
  */
 import type { ImprintData } from '../components/BookCoverUpload';
 
@@ -20,14 +20,14 @@ export async function restoreEdition(title: string, has: { author: boolean; impr
   const found: { author?: string; imprint?: ImprintData; cover?: string } = {};
   let edition: { author?: string; imprint?: ImprintData | null; cover?: string | null } | null = null;
   try {
-    const res = await fetch(fileUrl(title, 'blueprints', 'издание.json'));
+    const res = await fetch(fileUrl(title, 'blueprints', 'edition.json'));
     if (res.ok) edition = await res.json();
   } catch { /* No folder copy: the browser's state stands. */ }
   if (!has.author && typeof edition?.author === 'string' && edition.author.trim()) found.author = edition.author.trim();
   if (!has.imprint && edition?.imprint && typeof edition.imprint === 'object') found.imprint = edition.imprint;
   if (!has.cover && edition?.cover !== null) {
-    // An earlier издание.json did not name its cover: try the names the cover was saved under.
-    const names = typeof edition?.cover === 'string' ? [edition.cover] : ['обложка книги.jpg', 'обложка книги.png', 'обложка книги.webp'];
+    // An earlier edition.json did not name its cover: try the names the cover was saved under.
+    const names = typeof edition?.cover === 'string' ? [edition.cover] : ['book cover.jpg', 'book cover.png', 'book cover.webp'];
     for (const name of names) {
       try {
         const res = await fetch(fileUrl(title, 'covers', name));

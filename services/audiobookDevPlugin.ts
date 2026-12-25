@@ -8,7 +8,7 @@ import { ensureBookFolder, safeName } from './bookStorageService';
 /**
  * Development plugin for the Publish stage's audiobook editions. The author's one recording of the whole book is
  * streamed to a temp file once; for each store ffmpeg cuts it at the chapter starts the page sends, levels it to the
- * store's loudness, encodes it, and measures every file it wrote. The files go to the book folder, издания/<store> — аудио/.
+ * store's loudness, encodes it, and measures every file it wrote. The files go to the book folder, editions/<store> — audio/.
  * Which limits the measurements must meet is the page's code (utils/publish/audioStores.ts).
  */
 interface Part { kind: string; label: string; start: number; end: number; file: string }
@@ -91,7 +91,7 @@ async function build(job: BuildJob, req: BuildRequest) {
   const master = masters.get(req.master);
   if (!master || !fs.existsSync(master.path)) throw new Error('The recording is gone from the server (it restarted). Choose it again.');
   const { dir } = await ensureBookFolder(req.title, 'editions');
-  const folder = path.join(dir, `${safeName(req.store.name, 'audio')} — аудио`);
+  const folder = path.join(dir, `${safeName(req.store.name, 'audio')} — audio`);
   fs.mkdirSync(folder, { recursive: true });
   // The folder is this edition's own output: files of an earlier build (other chapter names) leave with it.
   for (const name of fs.readdirSync(folder)) if (/\.(mp3|mp4|m4a)$/i.test(name)) fs.rmSync(path.join(folder, name));

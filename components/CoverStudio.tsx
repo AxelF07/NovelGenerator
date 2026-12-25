@@ -111,7 +111,7 @@ export default function CoverStudio({ bookKey, facts, author, onUseAsCover, book
   const canvases = useRef<Record<string, HTMLCanvasElement | null>>({});
   const heroCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // Each master picture's files already in the book's обложки/ folder, so a picture is written once and again only when it changes.
+  // Each master picture's files already in the book's covers/ folder, so a picture is written once and again only when it changes.
   const mastersInFolder = useRef(new Set<string>());
   const masterFileKeys = (m: CoverMaster) => [`${m.id}:${m.blob.size}`, ...(m.original ? [`${m.id}:original:${m.original.size}`] : []), ...(m.depth ? [`${m.id}:depth:${m.depth.size}`] : [])];
 
@@ -131,7 +131,7 @@ export default function CoverStudio({ bookKey, facts, author, onUseAsCover, book
     return () => { cancelled = true; };
   }, [bookKey]);
 
-  // Each master picture, its prompt, its original before enhancing and its depth mask go to the book's обложки/ folder.
+  // Each master picture, its prompt, its original before enhancing and its depth mask go to the book's covers/ folder.
   useEffect(() => {
     if (!loaded) return;
     for (const m of state.masters) {
@@ -264,7 +264,7 @@ export default function CoverStudio({ bookKey, facts, author, onUseAsCover, book
     return () => clearTimeout(timer);
   }, [showAbModal, master, state.text, state.focus, variantAStyle, variantBStyle, variantCStyle, depthCutout]);
 
-  // The current covers a person would use, kept in обложки/ and replaced as the studio changes: the eBook cover,
+  // The current covers a person would use, kept in covers/ and replaced as the studio changes: the eBook cover,
   // the YouTube thumbnail and the three A/B/C test thumbnails.
   const renderedInFolder = useRef('');
   useEffect(() => {
@@ -277,8 +277,8 @@ export default function CoverStudio({ bookKey, facts, author, onUseAsCover, book
       const yt = formats.find(f => f.id === 'yt_thumb')!;
       const name = (format: CoverFormat) => `${format.label.split(' · ')[0]} ${format.width}x${format.height}`;
       const covers: [string, CoverFormat, CoverStyle][] = [
-        [`обложка ${name(ebook)}`, ebook, state.style],
-        [`обложка ${name(yt)}`, yt, state.style],
+        [`cover ${name(ebook)}`, ebook, state.style],
+        [`cover ${name(yt)}`, yt, state.style],
         [`YouTube Variant A Editorial ${yt.width}x${yt.height}`, yt, variantAStyle],
         [`YouTube Variant B Crimson ${yt.width}x${yt.height}`, yt, variantBStyle],
         [`YouTube Variant C Cinema ${yt.width}x${yt.height}`, yt, variantCStyle],
@@ -642,7 +642,7 @@ HOW TO RUN THE TEST IN YOUTUBE STUDIO:
 1. Open YouTube Studio (studio.youtube.com) -> Content.
 2. Select your video or scheduled premiere.
 3. In the "Thumbnail" section, hover and click the 3 vertical dots (...).
-4. Select "Test & Compare" (Тестирование вариантов).
+4. Select "Test & Compare".
 5. Upload all 3 variants from this ZIP pack.
 6. YouTube will rotate them evenly across viewers for up to 14 days and automatically select the winner by Watch Time share!
 `;
@@ -658,7 +658,7 @@ HOW TO RUN THE TEST IN YOUTUBE STUDIO:
         },
         `${slug(facts.title)}-youtube-abc-pack.zip`
       );
-      if (where) setNotice(`YouTube A/B/C Test Pack сохранен в ${where}`);
+      if (where) setNotice(`YouTube A/B/C Test Pack saved in ${where}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -684,7 +684,7 @@ HOW TO RUN THE TEST IN YOUTUBE STUDIO:
       },
       `${slug(facts.title)}-youtube-${variantLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-1280x720.jpg`
     );
-    if (where) setNotice(`Сохранено в ${where}`);
+    if (where) setNotice(`Saved in ${where}`);
   }
 
   function applyVariantToStudio(style: CoverStyle) {
@@ -769,8 +769,8 @@ HOW TO RUN THE TEST IN YOUTUBE STUDIO:
   async function download(format: CoverFormat) {
     if (!master) return;
     const blob = await canvasBlob(renderCover(master, format, state.text, state.style, state.focus, undefined, state.style.depthBehind ? depthCutout : null), format.mime);
-    const where = await saveOrDownload({ title: facts.title, kind: 'covers', label: `обложка ${format.label.split(' · ')[0]} ${format.width}x${format.height}`, ext: 'jpg', content: blob }, format.file);
-    if (where) setNotice(`Сохранено в ${where}`);
+    const where = await saveOrDownload({ title: facts.title, kind: 'covers', label: `cover ${format.label.split(' · ')[0]} ${format.width}x${format.height}`, ext: 'jpg', content: blob }, format.file);
+    if (where) setNotice(`Saved in ${where}`);
   }
 
   async function downloadAll() {
@@ -781,8 +781,8 @@ HOW TO RUN THE TEST IN YOUTUBE STUDIO:
       for (const format of formats) zip.file(format.file, await canvasBlob(renderCover(master, format, state.text, state.style, state.focus, undefined, state.style.depthBehind ? depthCutout : null), format.mime));
       zip.file('cover-master.png', selected!.blob);
       zip.file('cover-prompt.txt', selected!.prompt);
-      const where = await saveOrDownload({ title: facts.title, kind: 'covers', label: 'все обложки', ext: 'zip', content: await zip.generateAsync({ type: 'blob' }) }, `${slug(facts.title)}-covers.zip`);
-      if (where) setNotice(`Сохранено в ${where}`);
+      const where = await saveOrDownload({ title: facts.title, kind: 'covers', label: 'all covers', ext: 'zip', content: await zip.generateAsync({ type: 'blob' }) }, `${slug(facts.title)}-covers.zip`);
+      if (where) setNotice(`Saved in ${where}`);
     } finally { setBusy(''); }
   }
 
@@ -1354,7 +1354,7 @@ HOW TO RUN THE TEST IN YOUTUBE STUDIO:
                     onChange={e => update({ text: { ...text, badge: e.target.value } })}
                   />
                   <div className="flex flex-wrap gap-1 mt-1">
-                    {['FULL AUDIOBOOK', 'AUDIOBOOK', 'ПОЛНАЯ АУДИОКНИГА', 'ПРЕМЬЕРА', ''].map(b => (
+                    {['FULL AUDIOBOOK', 'AUDIOBOOK', 'PREMIERE', ''].map(b => (
                       <button
                         key={b || 'none'}
                         type="button"

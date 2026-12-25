@@ -67,8 +67,8 @@ export function useEbookPlatforms(book: {
         }
         const name = `${slug(title)}-${store.id}`;
         const files = [
-          await saveOrDownload({ title, kind: 'editions', label: editionFileLabel(store, 'книга'), ext: 'epub', content: epub, stamp: false, replace: true }, `${name}.epub`),
-          await saveOrDownload({ title, kind: 'editions', label: editionFileLabel(store, 'обложка'), ext: 'jpg', content: uploadCover.blob, stamp: false, replace: true }, `${name}-cover.jpg`),
+          await saveOrDownload({ title, kind: 'editions', label: editionFileLabel(store, 'book'), ext: 'epub', content: epub, stamp: false, replace: true }, `${name}.epub`),
+          await saveOrDownload({ title, kind: 'editions', label: editionFileLabel(store, 'cover'), ext: 'jpg', content: uploadCover.blob, stamp: false, replace: true }, `${name}-cover.jpg`),
         ].filter((path): path is string => !!path);
         memory.setRecord({
           at: Date.now(), source, files,

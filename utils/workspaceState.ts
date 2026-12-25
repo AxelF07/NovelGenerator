@@ -1,7 +1,7 @@
 /**
  * What a person has typed or gathered in a book's workspace but not yet saved into the book: an outline, prompt
  * or style edit not yet saved, the editorial chat, the undo history of applied patches. It lives in this browser's
- * localStorage and in the book folder as план/рабочее состояние.json, so a reload or another browser brings it back.
+ * localStorage and in the book folder as plan/workspace state.json, so a reload or another browser brings it back.
  *
  * An entry may carry a `base`: the saved value it was an edit of. When the saved value has changed since
  * (a regenerated prompt, a new outline), the entry no longer applies and is left out rather than written over it.
@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { saveToBookFolder } from './saveToBookFolder';
 
-export const WORKSPACE_LABEL = 'рабочее состояние';
+export const WORKSPACE_LABEL = 'workspace state';
 export const WORKSPACE_FILE = `${WORKSPACE_LABEL}.json`;
 
 interface Entry { value: unknown; base?: string; at?: number }

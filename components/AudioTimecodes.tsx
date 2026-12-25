@@ -143,7 +143,7 @@ export default function AudioTimecodes({ bookTitle, chapters }: { bookTitle: str
   };
 
   const saveList = async () => {
-    const where = await saveOrDownload({ title: bookTitle, kind: 'editions', label: 'таймкоды глав YouTube', ext: 'txt', content: list, stamp: false, replace: true }, `${bookTitle || 'book'} chapters.txt`, 'text/plain;charset=utf-8');
+    const where = await saveOrDownload({ title: bookTitle, kind: 'editions', label: 'chapter timecodes for YouTube', ext: 'txt', content: list, stamp: false, replace: true }, `${bookTitle || 'book'} chapters.txt`, 'text/plain;charset=utf-8');
     setMessage(where ? `Saved to ${where}` : 'Downloaded.');
   };
 
@@ -151,7 +151,7 @@ export default function AudioTimecodes({ bookTitle, chapters }: { bookTitle: str
     const quote = (s: string) => `"${s.replace(/"/g, '""')}"`;
     const csv = ['Chapter,Title,Timecode,Seconds,Match', ...timecodes.map(t =>
       [t.chapter, quote(t.label), t.start === null ? '' : formatTimecode(t.start, hours), t.start ?? '', Math.round(t.score * 100) + '%'].join(','))].join('\n');
-    const where = await saveOrDownload({ title: bookTitle, kind: 'editions', label: 'таймкоды глав', ext: 'csv', content: csv, stamp: false, replace: true }, `${bookTitle || 'book'} timecodes.csv`, 'text/csv;charset=utf-8');
+    const where = await saveOrDownload({ title: bookTitle, kind: 'editions', label: 'chapter timecodes', ext: 'csv', content: csv, stamp: false, replace: true }, `${bookTitle || 'book'} timecodes.csv`, 'text/csv;charset=utf-8');
     setMessage(where ? `Saved to ${where}` : 'Downloaded.');
   };
 

@@ -93,7 +93,7 @@ export function usePrintPlatforms(book: {
         }
         const base = `${target.name} — ${trim.id}`;
         const files: string[] = [];
-        const interiorPath = await saveOrDownload({ title, kind: 'editions', label: `${base} — блок`, ext: 'pdf', content: interior.pdf, stamp: false, replace: true }, `${title}-${target.id}-${trim.id}-interior.pdf`);
+        const interiorPath = await saveOrDownload({ title, kind: 'editions', label: `${base} — interior`, ext: 'pdf', content: interior.pdf, stamp: false, replace: true }, `${title}-${target.id}-${trim.id}-interior.pdf`);
         if (interiorPath) files.push(interiorPath);
         // The cover waits for a spine the printer has confirmed: a wrong one shifts the front off the board.
         if (!isConfirmed) {
@@ -108,7 +108,7 @@ export function usePrintPlatforms(book: {
         const canvas = renderPrintWrap(art.master, format, art.text, art.style, art.focus, art.frontArt);
         const geometry = coverGeometry(target, trim, laidSpine);
         const pdf = await coverPdf(canvas, geometry.width, geometry.height);
-        const coverPath = await saveOrDownload({ title, kind: 'editions', label: `${base} — обложка`, ext: 'pdf', content: pdf, stamp: false, replace: true }, `${title}-${target.id}-${trim.id}-cover.pdf`);
+        const coverPath = await saveOrDownload({ title, kind: 'editions', label: `${base} — cover`, ext: 'pdf', content: pdf, stamp: false, replace: true }, `${title}-${target.id}-${trim.id}-cover.pdf`);
         if (coverPath) files.push(coverPath);
         memory.setRecord({ at: Date.now(), source, ok: true, note: `${laidPages} pages · spine ${laidSpine.toFixed(3)}"`, files });
         setRun(target.id, {});

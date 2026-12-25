@@ -58,7 +58,7 @@ export function projectAutosavePlugin(root = process.cwd()): Plugin {
           const saved = await saveBookFile({
             title: body.title,
             category,
-            label: body.label || body.details || 'файл',
+            label: body.label || body.details || 'file',
             content,
             ext: body.ext || 'md',
             stamp: body.stamp ?? body.timestamp ?? true,
