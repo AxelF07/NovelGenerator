@@ -57,3 +57,21 @@ scripts/build_app.sh
 DramaStudio.spec
 
 scratch/
+
+# Privacy insurance: book data lives in ~/Documents/NovelGenerator, never here.
+# (The pre-push hook also blocks these by path and by book-title mention.)
+*.project.json
+.screen.json
+plan/
+manuscripts/
+editions/
+covers/
+backups/
+издания/
+
+# Personal analysis report (mentions book titles and the commit email)
+RAPPORT_ANALYSE.md
+
+# Local-only privacy guard: the pre-push hook lives here and is set via
+# `git config core.hooksPath .githooks`; it is not meant for GitHub.
+.githooks/
